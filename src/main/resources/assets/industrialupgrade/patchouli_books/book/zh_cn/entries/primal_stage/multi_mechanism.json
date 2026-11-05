@@ -1,0 +1,13 @@
+{
+    "name": "原始粉碎机与压缩机",
+    "icon": "industrialupgrade:macerator",
+    "category": "industrialupgrade:primal_stage",
+    "pages": [
+        {
+            "type": "text",
+            "text": "原始时代电力版本的同类机器。可通过右键放入或取出物品。工作时需右键操作。压缩机和粉碎机需要修复，最大耐久为 96 点。分别用压块模具和粉碎元件修复。"
+
+        }
+
+    ]
+}

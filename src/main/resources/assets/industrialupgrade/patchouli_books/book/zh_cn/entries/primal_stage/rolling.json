@@ -1,0 +1,13 @@
+{
+    "name": "轧机",
+    "icon": "industrialupgrade:basemachine3:124",
+    "category": "industrialupgrade:primal_stage",
+    "pages": [
+        {
+            "type": "text",
+            "text": "替代切割机。要放入或取出物品，右键机器即可。加工时需要手持剪线钳，按住右键直至获得成品，否则进度将被重置。"
+
+        }
+
+    ]
+}

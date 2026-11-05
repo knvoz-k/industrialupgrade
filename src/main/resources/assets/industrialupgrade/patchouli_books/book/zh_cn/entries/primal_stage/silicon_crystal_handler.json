@@ -1,0 +1,13 @@
+{
+    "name": "晶体培养器",
+    "icon": "industrialupgrade:primal_silicon_crystal_handler",
+    "category": "industrialupgrade:primal_stage",
+    "pages": [
+        {
+            "type": "text",
+            "text": "原始时代电力版本的同类机器。开始工作前，先放入 3 份硅粉，然后再放入普通硅。等待 10 分钟，即可取走培养好的晶体。"
+
+        }
+
+    ]
+}

@@ -1,0 +1,13 @@
+{
+    "name": "原始乳胶烘干机",
+    "icon": "industrialupgrade:dryer",
+    "category": "industrialupgrade:primal_stage",
+    "pages": [
+        {
+            "type": "text",
+            "text": "手持胶囊右键机器，将液体注入其中。稍等片刻即可获得乳胶。"
+
+        }
+
+    ]
+}

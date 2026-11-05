@@ -391,6 +391,10 @@ public class RegisterOreDictionary {
             );
 
         }
+        OreDictionary.registerOre(
+                "oreAluminum",
+                new ItemStack(Item.getItemFromBlock(IUItem.ore), 1, 1)
+        );
         for (int i = 0; i < list_baseore1.size(); i++) {
             OreDictionary.registerOre(
                     "ore" + list_baseore1.get(i),
@@ -664,6 +668,10 @@ public class RegisterOreDictionary {
             type.setRaw(name);
 
         }
+        OreDictionary.registerOre(
+                "oreAluminum",
+                new ItemStack(Item.getItemFromBlock(IUItem.space_ore1), 1, 1)
+        );
         for (int i = 0; i < BlockSpace2.Type.values().length; i++) {
             BlockSpace2.Type type = BlockSpace2.Type.values()[i];
             String name = type.getName().split("_")[1];

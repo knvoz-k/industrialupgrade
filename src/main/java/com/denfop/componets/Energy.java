@@ -223,13 +223,14 @@ public class Energy extends AbstractComponent {
 
     public void RemoveTile(IEnergyTile tile, final EnumFacing facing1) {
         if (!this.parent.getWorld().isRemote) {
-            this.energyConductorMap.remove(facing1);
+            if (this.energyConductorMap.get(facing1) == tile) {
+                this.energyConductorMap.remove(facing1);
+            }
             final Iterator<InfoTile<IEnergyTile>> iter = validReceivers.iterator();
             while (iter.hasNext()) {
                 InfoTile<IEnergyTile> tileInfoTile = iter.next();
                 if (tileInfoTile.tileEntity == tile) {
                     iter.remove();
-                    break;
                 }
             }
         }

@@ -1,0 +1,17 @@
+{
+    "name": "铁砧",
+    "icon": "industrialupgrade:block_anvil",
+    "category": "industrialupgrade:primal_stage",
+    "pages": [
+        {
+            "type": "crafting",
+            "text": "对该机器使用锻造锤或黑曜石锤。铁砧的耐久为 300 点。需要用钛锭修复。",
+            "recipe": "industrialupgrade:1106"
+        },
+        {
+            "type": "text",
+            "text": "按住 Shift 并用钛锭右键铁砧，可恢复 50 点耐久。黑曜石锤能使修复速度翻倍。要放入或取出物品，请右键铁砧。"
+        }
+
+    ]
+}

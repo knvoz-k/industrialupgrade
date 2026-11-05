@@ -15,13 +15,14 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
+import java.util.WeakHashMap;
 
 public class WorldData {
 
-    public static Map<Integer, WorldData> idxClient = FMLCommonHandler.instance().getSide().isClient()
-            ? new HashMap<>()
+    public static Map<World, WorldData> idxClient = FMLCommonHandler.instance().getSide().isClient()
+            ? new WeakHashMap<>()
             : null;
-    public static Map<Integer, WorldData> idxServer = new HashMap<>();
+    public static Map<World, WorldData> idxServer = new WeakHashMap<>();
     public final Queue<IWorldTickCallback> singleUpdates = new LinkedList<>();
     public final Map<TileEntityBlock, Map<EntityPlayer, CustomPacketBuffer>> mapUpdateContainer = new HashMap<>();
     public final Map<ItemStackInventory, Map<EntityPlayer, CustomPacketBuffer>> mapUpdateItemStackContainer = new HashMap<>();
@@ -44,11 +45,11 @@ public class WorldData {
         if (world == null) {
             return null;
         } else {
-            Map<Integer, WorldData> index = getIndex(!world.isRemote);
-            WorldData ret = index.get(world.provider.getDimension());
+            Map<World, WorldData> index = getIndex(!world.isRemote);
+            WorldData ret = index.get(world);
             if (ret == null && load) {
                 ret = new WorldData(world);
-                WorldData prev = index.putIfAbsent(world.provider.getDimension(), ret);
+                WorldData prev = index.putIfAbsent(world, ret);
                 if (prev != null) {
                     ret = prev;
                 }
@@ -59,10 +60,10 @@ public class WorldData {
     }
 
     public static void onWorldUnload(World world) {
-        getIndex(!world.isRemote).remove(world.provider.getDimension());
+        getIndex(!world.isRemote).remove(world);
     }
 
-    private static Map<Integer, WorldData> getIndex(boolean simulating) {
+    private static Map<World, WorldData> getIndex(boolean simulating) {
         return simulating ? idxServer : idxClient;
     }
 

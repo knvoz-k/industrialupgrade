@@ -102,6 +102,7 @@ import com.denfop.tiles.transport.types.UniversalType;
 import com.denfop.utils.ModUtils;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -270,7 +271,15 @@ public class ClientProxy extends CommonProxy {
         return this.mc.world;
     }
 
+    @Override
     public void messagePlayer(EntityPlayer player, String message, Object... args) {
+        // Server-side logic (including the integrated server thread in singleplayer) must not touch the
+        // client chat GUI: laying out a chat line calls into font rendering, and an LWJGL3 GL call without
+        // a current context aborts the whole JVM. Fall back to the packet based implementation instead.
+        if (this.isSimulating() || !(player instanceof EntityPlayerSP)) {
+            super.messagePlayer(player, message, args);
+            return;
+        }
         if (args.length > 0) {
             this.mc.ingameGUI.getChatGUI().printChatMessage(new TextComponentTranslation(
                     message,

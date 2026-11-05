@@ -1,8 +1,8 @@
 # 阳光化合物 #visking汉化 QQ群49057576
 iu.itemsunnarium.sunnarium2=阳光化合物
 iu.itemsunnarium.sunnarium_plate=阳光化合物板
-iu.itemsunnarium.sunnarium_enriched=集富阳光化合物
-iu.itemsunnarium.sunnarium_enriched_plate=集富阳光化合物合金板
+iu.itemsunnarium.sunnarium_enriched=富集阳光化合物
+iu.itemsunnarium.sunnarium_enriched_plate=富集阳光化合物合金板
 iu.itemsunnarium.sunnariumpart=阳光化合物碎片
 
 # 铀
@@ -1884,10 +1884,10 @@ industrialupgrade.moremachine1.double_recycler=改良回收机
 industrialupgrade.moremachine1.triple_recycler=高级回收机
 industrialupgrade.moremachine1.quad_recycler=完美回收机
 
-industrialupgrade.simplemachine.compressor_iu=挤压机
-industrialupgrade.moremachine.double_commpressor=改良挤压机
-industrialupgrade.moremachine.triple_commpressor=高级挤压机
-industrialupgrade.moremachine.quad_commpressor=完美挤压机
+industrialupgrade.simplemachine.compressor_iu=压缩机
+industrialupgrade.moremachine.double_commpressor=压缩机
+industrialupgrade.moremachine.triple_commpressor=压缩机
+industrialupgrade.moremachine.quad_commpressor=完美压缩机
 
 industrialupgrade.simplemachine.furnace_iu=电炉
 industrialupgrade.moremachine.double_furnace=改良电炉
@@ -3448,7 +3448,7 @@ iu.crafting_elements.crafting_440_element=元件:石墨处理机
 iu.crafting_elements.crafting_441_element=元件:核废料再循环
 iu.crafting_elements.crafting_442_element=元件:活性物质转换
 iu.crafting_elements.crafting_443_element=放射性残渣
-iu.crafting_elements.crafting_444_element=集富面线
+iu.crafting_elements.crafting_444_element=富集面线
 iu.crafting_elements.crafting_445_element=富红石铀锭
 iu.crafting_elements.crafting_446_element=富钚青金石晶体
 iu.crafting_elements.crafting_447_element=锂锭
@@ -4143,10 +4143,10 @@ iu.nano_helmet=纳米套装头盔
 iu.nano_chestplate=纳米套装胸甲
 iu.nano_leggings=纳米套装护腿
 iu.nano_boots=纳米套装靴子
-iu.quantum_helmet=量子套装头盔
-iu.quantum_chestplate=量子套装胸甲
-iu.quantum_leggings=量子套装护腿
-iu.quantum_boots=量子套装靴子
+iu.quantum_helmet=量子头盔
+iu.quantum_chestplate=量子胸甲
+iu.quantum_leggings=量子护腿
+iu.quantum_boots=量子靴子
 iu.rubber_boots=胶靴
 iu.hazmat_helmet=防护头盔
 iu.hazmat_chestplate=防护服
@@ -4458,7 +4458,7 @@ iu.pellets.berkelium_gem_pellet=锫靶丸
 iu.pellets.einsteinium_gem_pellet=锿靶丸
 iu.pellets.uran233_gem_pellet=铀-233靶丸
 iu.pellets.proton_pellet=质子靶丸
-iu.rad_cable=靶丸壳层
+iu.rad_cable=辐射管道
 tile.industrialupgrade.nuclear_bomb.name=核弹
 iu.component_vent=热塑散热片
 iu.adv_component_vent=铝散热片
@@ -4949,7 +4949,7 @@ industrialupgrade.geothermalpump.geothermal_waste=地热泵废液
 
 item.recipe_schedule.name=机械接收器
 
-industrialupgrade.compressor.compressor=挤压原型机
+industrialupgrade.compressor.compressor=原型压缩机
 industrialupgrade.block_squeezer.squeezer=提取原型机
 industrialupgrade.dryer.dryer=干燥原型机
 industrialupgrade.macerator.macerator=粉碎原型机
@@ -5024,7 +5024,7 @@ industrialupgrade.basemachine3.itemmanipulator=卸袋机
 
 industrialupgrade.primal_fluid_heater.primal_fluid_heater=原型流体加热器
 industrialupgrade.primal_fluid_integrator.primal_fluid_integrator=原型流式腐蚀釜
-industrialupgrade.gas_chamber.primal_gas_chamber=气体混合室
+industrialupgrade.gas_chamber.primal_gas_chamber=气体反应室
 
 iu.calcium.name=钙块
 iu.saltpeter.name=硝石块
@@ -5402,7 +5402,7 @@ industrialupgrade.basemachine3.steamboiler=蒸汽锅炉
 industrialupgrade.basemachine3.steampressureconverter=蒸汽压力调节器
 industrialupgrade.basemachine3.steamdryer=蒸汽干燥机
 industrialupgrade.basemachine3.steam_macerator=蒸汽粉碎机
-industrialupgrade.basemachine3.steam_compressor=蒸汽挤压机
+industrialupgrade.basemachine3.steam_compressor=蒸汽压缩机
 industrialupgrade.basemachine3.steam_extractor=蒸汽提取机
 industrialupgrade.basemachine3.steam_extruder=蒸汽挤出机
 industrialupgrade.basemachine3.steam_cutting=蒸汽切割机
@@ -5647,7 +5647,7 @@ item.forge.bucketFilled.iufluidmethylpentanal=甲基戊醛桶
 ##光子机械
 
 industrialupgrade.photonic_machine.photonic_macerator=光子粉碎机
-industrialupgrade.photonic_machine.photonic_compressor=光子挤压机
+industrialupgrade.photonic_machine.photonic_compressor=光子压缩机
 industrialupgrade.photonic_machine.photonic_extractor=光子提取机
 industrialupgrade.photonic_machine.photonic_furnace=光子炉
 industrialupgrade.photonic_machine.photonic_rolling=光子轧机
@@ -5712,7 +5712,7 @@ industrialupgrade.basemachine3.ampere_generator=电流转换器
 
 industrialupgrade.basemachine3.steam_bio_generator=蒸汽生物质生成器
 industrialupgrade.basemachine3.bio_macerator=生物粉碎机
-industrialupgrade.basemachine3.bio_compressor=生物挤压机
+industrialupgrade.basemachine3.bio_compressor=生物压缩机
 industrialupgrade.basemachine3.bio_extractor=生物提取器
 industrialupgrade.basemachine3.bio_extruder=生物挤出机
 industrialupgrade.basemachine3.bio_cutting=生物切割机
@@ -5767,13 +5767,13 @@ industrialupgrade.basemachine3.gen_addition_stone=扩展型石料生成器
 
 
 industrialupgrade.apiary.apiary=蜂箱
-industrialupgrade.gas_well.gas_well_controller=天然气井控制器
-industrialupgrade.gas_well.gas_well_socket=天然气井插槽
-industrialupgrade.gas_well.gas_well_analyzer=天然气井分析仪
-industrialupgrade.gas_well.gas_well_drill=天然气井钻头
-industrialupgrade.gas_well.gas_well_casing=天然气井外壳
-industrialupgrade.gas_well.gas_well_transport=天然气井输送机
-industrialupgrade.gas_well.gas_well_tank=天然气井储罐
+industrialupgrade.gas_well.gas_well_controller=气体井控制器
+industrialupgrade.gas_well.gas_well_socket=气体井插槽
+industrialupgrade.gas_well.gas_well_analyzer=气体井分析仪
+industrialupgrade.gas_well.gas_well_drill=气体井钻头
+industrialupgrade.gas_well.gas_well_casing=气体井外壳
+industrialupgrade.gas_well.gas_well_transport=气体井输送机
+industrialupgrade.gas_well.gas_well_tank=气体井储罐
 
 industrialupgrade.refractory_furnace.refractory_furnace=耐火熔炉
 industrialupgrade.block_strong_anvil.block_strong_anvil=强化铁砧
@@ -5891,19 +5891,19 @@ iu.itempipes17_transport=铝青铜管道
 
 iu.itempipes2_transport=司太立合金流体输出管道
 iu.itempipes3_transport=司太立合金流体输入管道
-iu.itempipes5_transport=司太立合金管道
+iu.itempipes5_transport=司太立合金流体管道
 iu.itempipes18_transport=木质流体输出管道
 iu.itempipes19_transport=木质流体输入管道
 iu.itempipes20_transport=木质流体管道
 iu.itempipes21_transport=钴质流体输出管道
 iu.itempipes22_transport=钴质流体输入管道
-iu.itempipes23_transport=钴质管道
+iu.itempipes23_transport=钴质流体管道
 iu.itempipes24_transport=钴铬合金流体输出管道
 iu.itempipes25_transport=钴铬合金流体输入管道
-iu.itempipes26_transport=钴铬合金管道
+iu.itempipes26_transport=钴铬合金流体管道
 iu.itempipes27_transport=泽利伯合金流体输出管道
 iu.itempipes28_transport=泽利伯合金流体输入管道
-iu.itempipes29_transport=泽利伯合金管道
+iu.itempipes29_transport=泽利伯合金流体管道
 
 iu.npipe=夜间管道
 
@@ -6819,7 +6819,7 @@ iu.tesseract.info7=设置与创建频道时相同
 
 
 iu.wireless_mineral_vein.info=无线矿物脉探测器信息
-iu.wireless_mineral_vein.info1=手持“探测器”物品
+iu.wireless_mineral_vein.info1=手持“传感器”物品
 iu.wireless_mineral_vein.info2=钻探分析后右键点击
 iu.wireless_mineral_vein.info3=若探测到矿脉，物品颜色变化
 iu.wireless_mineral_vein.info4=探测到矿脉后插入此物品
@@ -7157,7 +7157,7 @@ item.forge.bucketFilled.iufluidhydrazine=肼桶
 item.forge.bucketFilled.iufluiddecane=癸烷桶
 item.forge.bucketFilled.iufluidxenon=氙液桶
 
-iu.iuspace.ariel_boulder=阿里尔巨岩
+iu.iuspace.ariel_boulder=天卫一巨岩
 iu.iuspace.asteroids_boulder=小行星巨岩
 iu.iuspace.callisto_boulder=木卫四巨岩
 iu.iuspace.ceres_boulder=谷神星巨岩
@@ -7188,7 +7188,7 @@ iu.iuspace.triton_boulder=海卫一巨岩
 iu.iuspace.umbriel_boulder=天卫二巨岩
 iu.iuspace.venus_boulder=金星巨岩
 
-iu.iuspace.ariel_pebble=阿里尔碎石
+iu.iuspace.ariel_pebble=天卫一碎石
 iu.iuspace.asteroids_pebble=小行星碎石
 iu.iuspace.callisto_pebble=木卫四碎石
 iu.iuspace.ceres_pebble=谷神星碎石
@@ -7255,7 +7255,7 @@ iu.makemake_bismuth.name=铋矿石
 iu.makemake_gold.name=金矿石
 iu.makemake_silver.name=银矿石
 iu.mars_adamantium_ore.name=艾德曼合金矿石
-iu.ariel_stone.name=阿里尔石
+iu.ariel_stone.name=天卫一石头
 iu.asteroids_stone.name=小行星石
 iu.callisto_stone.name=木卫四石
 iu.ceres_stone.name=谷神星石
@@ -7285,7 +7285,7 @@ iu.titania_stone.name=天卫三石
 iu.triton_stone.name=海卫一石
 iu.umbriel_stone.name=天卫二石
 iu.venus_stone.name=金星石
-iu.ariel_cobblestone.name=阿里尔圆石
+iu.ariel_cobblestone.name=天卫一圆石
 iu.asteroids_cobblestone.name=小行星圆石
 iu.callisto_cobblestone.name=木卫四圆石
 iu.ceres_cobblestone.name=谷神星圆石

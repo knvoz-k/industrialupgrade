@@ -148,8 +148,7 @@ public final class BlockTileEntity extends BlockBase implements IWrenchable, ITi
                 teBlock = teInfo.getListBlock().get(0);
                 StateMapperIU stateMapper = new StateMapperIU(teBlock.getIdentifier());
 
-                IBlockState state = BlockTileEntity.this.getDefaultState().withProperty(
-                        BlockTileEntity.this.typeProperty,
+                IBlockState state = BlockTileEntity.this.getItemState(
                         BlockTileEntity.this.typeProperty.getState(teBlock)
                 );
                 if (stack.stackTagCompound == null) {
@@ -157,8 +156,7 @@ public final class BlockTileEntity extends BlockBase implements IWrenchable, ITi
                 }
                 final NBTTagCompound nbt = ModUtils.nbt(stack);
                 if (nbt.hasKey("state")) {
-                    state = BlockTileEntity.this.getDefaultState().withProperty(
-                            BlockTileEntity.this.typeProperty,
+                    state = BlockTileEntity.this.getItemState(
                             BlockTileEntity.this.typeProperty.getState(teBlock, nbt.getString("state"))
                     );
                 }
@@ -169,8 +167,7 @@ public final class BlockTileEntity extends BlockBase implements IWrenchable, ITi
                 return location == null ? invalidLocation : location;
             } else {
                 try {
-                    IBlockState state = BlockTileEntity.this.getDefaultState().withProperty(
-                            BlockTileEntity.this.typeProperty,
+                    IBlockState state = BlockTileEntity.this.getItemState(
                             BlockTileEntity.this.typeProperty.getState(teBlock)
                     );
                     StateMapperIU stateMapper = new StateMapperIU(teBlock.getIdentifier());
@@ -178,8 +175,7 @@ public final class BlockTileEntity extends BlockBase implements IWrenchable, ITi
                     if (state != null) {
                         final NBTTagCompound nbt = ModUtils.nbt(stack);
                         if (nbt.hasKey("state")) {
-                            state = BlockTileEntity.this.getDefaultState().withProperty(
-                                    BlockTileEntity.this.typeProperty,
+                            state = BlockTileEntity.this.getItemState(
                                     BlockTileEntity.this.typeProperty.getState(teBlock, nbt.getString("state"))
                             );
                         }
@@ -209,8 +205,7 @@ public final class BlockTileEntity extends BlockBase implements IWrenchable, ITi
             if (statesBlocks.hasItem()) {
                 ModelResourceLocation model = checkSpecialModels ? this.getSpecialModel(statesBlocks) : null;
                 if (model == null) {
-                    IBlockState state = BlockTileEntity.this.getDefaultState()
-                            .withProperty(this.typeProperty, statesBlocks.statesBlocks.get(0));
+                    IBlockState state = BlockTileEntity.this.getItemState(statesBlocks.statesBlocks.get(0));
                     StateMapperIU stateMapper = new StateMapperIU(statesBlocks.getIdentifier());
                     model = stateMapper.getModelResourceLocation(state);
                 }
@@ -219,6 +214,19 @@ public final class BlockTileEntity extends BlockBase implements IWrenchable, ITi
         }
 
 
+    }
+
+    /**
+     * State used for the inventory model of an item form. The facing is pinned instead of being inherited from
+     * {@link #getDefaultState()}, which is a shared object also handed to other mods; the item model must not
+     * depend on whatever properties that shared state happens to carry. Keeping the lookup on a fixed facing
+     * also guarantees the shaper and {@link #registerModels()} produce the same {@link ModelResourceLocation}.
+     */
+    @SideOnly(Side.CLIENT)
+    private IBlockState getItemState(State typeState) {
+        return this.getDefaultState()
+                .withProperty(this.typeProperty, typeState)
+                .withProperty(facingProperty, EnumFacing.NORTH);
     }
 
     public IBlockState getExtendedState(IBlockState state, IBlockAccess world, BlockPos pos) {
@@ -284,11 +292,15 @@ public final class BlockTileEntity extends BlockBase implements IWrenchable, ITi
             if (value.state.equals("active")) {
                 continue;
             }
+            // Metadata does not carry a facing, so the state found by scanning the container may hold any of
+            // the six facing values (including ones this block does not support). Return the state for a
+            // facing the block actually supports instead: callers such as EnderIO's painting recipe persist
+            // the result into NBT and later render it as a raw block state.
             if (value.teBlock.getId() == -1 && meta == 0) {
-                return state;
+                return this.getState(value.teBlock);
             }
             if (value.teBlock.getId() == meta) {
-                return state;
+                return this.getState(value.teBlock);
             }
         }
 

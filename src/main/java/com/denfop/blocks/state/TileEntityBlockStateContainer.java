@@ -96,14 +96,20 @@ public class TileEntityBlockStateContainer extends BlockStateContainer {
             for (T value1 : property.getAllowedValues()) {
                 V value2 = (V) value1;
                 if (value2.equals(value)) {
-                    Properties.replace(property, value);
+                    // States are shared objects: the block's default state is handed to item model lookups and to
+                    // other mods, and random states are reused by the container. Mutating this.Properties here
+                    // would permanently change every later withProperty() call made on the same state (e.g. an
+                    // NBTUtil.readBlockState() round trip rewriting the default state's facing). Build the lookup
+                    // key from a copy instead and keep this state immutable, like vanilla IBlockState requires.
+                    final Map<IProperty<?>, Comparable<?>> key = new HashMap<>(this.Properties);
+                    key.put(property, value);
                     if (this.mapProperties.isEmpty()) {
                         this.mapProperties = new HashMap<>();
                         for (final IBlockState rawState : TileEntityBlockStateContainer.this.getValidStates()) {
                             this.mapProperties.put(rawState.getProperties(), rawState);
                         }
                     }
-                    return (PropertiesStateInstance) this.mapProperties.get(Properties);
+                    return (PropertiesStateInstance) this.mapProperties.get(key);
                 }
             }
             return null;

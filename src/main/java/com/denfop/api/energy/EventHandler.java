@@ -49,7 +49,6 @@ public class EventHandler {
 
         EnergyNetLocal local = EnergyNetGlobal.getForWorld(event.getWorld());
         if (local != null) {
-
             local.addTile(event.tile);
         }
     }

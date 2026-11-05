@@ -1,0 +1,13 @@
+{
+    "name": "原始液体集成器",
+    "icon": "industrialupgrade:primal_fluid_integrator",
+    "category": "industrialupgrade:primal_stage",
+    "pages": [
+        {
+            "type": "text",
+            "text": "原始时代电力版本的同类机器。用装有液体的胶囊右键机器。要取出液体，请右键机器。对普通物品重复同样的操作。"
+
+        }
+
+    ]
+}

@@ -191,7 +191,7 @@ public abstract class GuiElement {
     }
 
     public boolean onMouseClick(int mouseX, int mouseY, MouseButton button) {
-        return true;
+        return false;
     }
 
 

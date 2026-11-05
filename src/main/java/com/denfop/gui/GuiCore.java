@@ -297,7 +297,9 @@ public abstract class GuiCore<T extends ContainerBase<? extends IInventory>> ext
 
             for (final GuiElement element : this.elements) {
 
-                handled |= element.onMouseClick(mouseX, mouseY, button);
+                if (element.contains(mouseX, mouseY)) {
+                    handled |= element.onMouseClick(mouseX, mouseY, button);
+                }
 
             }
 

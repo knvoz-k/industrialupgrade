@@ -1,0 +1,13 @@
+{
+    "name": "原始乳胶提取器",
+    "icon": "industrialupgrade:block_squeezer",
+    "category": "industrialupgrade:primal_stage",
+    "pages": [
+        {
+            "type": "text",
+            "text": "手持乳胶右键机器放入。要启动机器，请用取胶龙头右键机器。要取出液体，请使用胶囊。"
+
+        }
+
+    ]
+}

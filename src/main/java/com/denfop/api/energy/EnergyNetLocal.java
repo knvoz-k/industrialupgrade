@@ -6,6 +6,10 @@ import com.denfop.api.transport.TransportNetGlobal;
 import com.denfop.api.transport.event.TransportTileUnLoadEvent;
 import com.denfop.network.packet.PacketExplosion;
 import com.denfop.world.WorldBaseGen;
+import com.powerutils.TileConverter;
+import com.powerutils.TileFEConverter;
+import com.powerutils.TileQEConverter;
+import com.powerutils.TileTEConverter;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
@@ -20,6 +24,8 @@ import net.minecraftforge.common.MinecraftForge;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +42,7 @@ public class EnergyNetLocal {
     private final Map<ChunkPos, List<IEnergySink>> chunkPosListMap = new HashMap<>();
     private final List<IEnergySource> energySourceList = new ArrayList<>();
     private final List<IEnergyConductor> conductorsRemove = new LinkedList<>();
+    private final Map<IEnergyTile, Integer> pendingConnectionRepairs = new IdentityHashMap<>();
     private final boolean hasrestrictions;
     private final boolean explosing;
     private final boolean ignoring;
@@ -185,7 +192,101 @@ public class EnergyNetLocal {
             energyTickList.add(new EnergyTick((IEnergySource) tile, null));
 
         }
+        scheduleConnectionRepair(tile);
 
+    }
+
+    private void scheduleConnectionRepair(final IEnergyTile tile) {
+        if (tile != null && tile != EnergyNetGlobal.EMPTY) {
+            pendingConnectionRepairs.put(tile, 2);
+        }
+    }
+
+    private void processConnectionRepairs() {
+        final List<IEnergyTile> tilesToRepair = new ArrayList<>();
+        final Iterator<Map.Entry<IEnergyTile, Integer>> iterator = pendingConnectionRepairs.entrySet().iterator();
+        while (iterator.hasNext()) {
+            final Map.Entry<IEnergyTile, Integer> entry = iterator.next();
+            final IEnergyTile tile = entry.getKey();
+            final int ticks = entry.getValue();
+            if (ticks > 0) {
+                entry.setValue(ticks - 1);
+                continue;
+            }
+
+            iterator.remove();
+            if (isRegistered(tile) && needsConnectionRepair(tile)) {
+                tilesToRepair.add(tile);
+            }
+        }
+
+        for (final IEnergyTile tile : tilesToRepair) {
+            rebuildTileConnections(tile);
+        }
+    }
+
+    private boolean isRegistered(final IEnergyTile tile) {
+        return tile != null
+                && tile != EnergyNetGlobal.EMPTY
+                && tile.getBlockPos() != null
+                && chunkCoordinatesIEnergyTileMap.get(tile.getBlockPos()) == tile;
+    }
+
+    private boolean needsConnectionRepair(final IEnergyTile tile) {
+        final BlockPos pos = tile.getBlockPos();
+        final Map<EnumFacing, IEnergyTile> connections = tile.getTiles();
+        if (pos == null || connections == null) {
+            return false;
+        }
+
+        for (final EnumFacing direction : EnumFacing.values()) {
+            final IEnergyTile neighbor = chunkCoordinatesIEnergyTileMap.get(pos.offset(direction));
+            if (neighbor == null || neighbor == EnergyNetGlobal.EMPTY
+                    || !shouldConnect(tile, neighbor, direction)) {
+                continue;
+            }
+
+            if (connections.get(direction) != neighbor
+                    || neighbor.getTiles() == null
+                    || neighbor.getTiles().get(direction.getOpposite()) != tile) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean shouldConnect(
+            final IEnergyTile tile,
+            final IEnergyTile neighbor,
+            final EnumFacing direction
+    ) {
+        if (tile instanceof IDual || neighbor instanceof IDual) {
+            return true;
+        }
+        if (tile instanceof IEnergyEmitter && neighbor instanceof IEnergyAcceptor) {
+            return ((IEnergyEmitter) tile).emitsEnergyTo(
+                    (IEnergyAcceptor) neighbor,
+                    direction
+            ) && ((IEnergyAcceptor) neighbor).acceptsEnergyFrom(
+                    (IEnergyEmitter) tile,
+                    direction
+            );
+        }
+        return neighbor instanceof IEnergyEmitter && tile instanceof IEnergyAcceptor
+                && ((IEnergyEmitter) neighbor).emitsEnergyTo(
+                (IEnergyAcceptor) tile,
+                direction.getOpposite()
+        ) && ((IEnergyAcceptor) tile).acceptsEnergyFrom(
+                (IEnergyEmitter) neighbor,
+                direction
+        );
+    }
+
+    private void rebuildTileConnections(final IEnergyTile tile) {
+        removeTileEntity(tile);
+        tile.getTiles().clear();
+        tile.getValidReceivers().clear();
+        addTileEntity(tile.getBlockPos(), tile);
     }
 
     private void updateAdd(BlockPos pos, IEnergyTile tile) {
@@ -238,6 +339,7 @@ public class EnergyNetLocal {
     }
 
     public void removeTileEntity(IEnergyTile tile) {
+        pendingConnectionRepairs.remove(tile);
         if (tile.getBlockPos() != null) {
             if (!this.chunkCoordinatesIEnergyTileMap.containsKey(tile.getBlockPos())) {
                 return;
@@ -274,7 +376,17 @@ public class EnergyNetLocal {
                     .offset(dir);
             final IEnergyTile tile1 = this.chunkCoordinatesIEnergyTileMap.get(pos1);
             if (tile1 != EnergyNetGlobal.EMPTY && tile1 != null) {
-                tile1.RemoveTile(tile, dir.getOpposite());
+                /*
+                 * RemoveTile implementations historically removed by direction
+                 * alone. A stale/duplicate unload could therefore delete an
+                 * unrelated connection occupying that side. Only notify the
+                 * neighbor when its side still points at the tile being removed.
+                 */
+                final Map<EnumFacing, IEnergyTile> neighborConnections = tile1.getTiles();
+                if (neighborConnections != null
+                        && neighborConnections.get(dir.getOpposite()) == tile) {
+                    tile1.RemoveTile(tile, dir.getOpposite());
+                }
             }
 
         }
@@ -282,6 +394,19 @@ public class EnergyNetLocal {
 
     public TileEntity getTileFromMap(IEnergyTile tile) {
         return tile.getTileEntity();
+    }
+
+    /*
+     * Power Utilities converters are compatibility bridges. Their EF side has
+     * its own capacity and transformer-upgrade limits, so Industrial Upgrade's
+     * voltage explosion rule must not remove them before conversion happens.
+     */
+    private boolean isPowerUtilsConverter(final IEnergySink sink) {
+        final TileEntity tile = sink.getTileEntity();
+        return tile instanceof TileConverter
+                || tile instanceof TileFEConverter
+                || tile instanceof TileTEConverter
+                || tile instanceof TileQEConverter;
     }
 
     public double emitEnergyFrom(final IEnergySource energySource, double amount, final EnergyTick tick) {
@@ -338,7 +463,8 @@ public class EnergyNetLocal {
                 if (this.ignoring) {
 
                     int tier = energySink.getSinkTier();
-                    if (!(energySink instanceof IMultiDual)) {
+                    boolean powerUtilsConverter = isPowerUtilsConverter(energySink);
+                    if (!powerUtilsConverter && !(energySink instanceof IMultiDual)) {
                         int tier1 = EnergyNetGlobal.instance.getTierFromPower(adding);
                         if (tier1 > tier) {
                             if (energyPath.hasController) {
@@ -760,6 +886,7 @@ public class EnergyNetLocal {
     }
 
     public void onTickEnd() {
+        processConnectionRepairs();
         for (IEnergySource source : energySourceList) {
             removeTile(source);
             explodeMachineAt(getTileFromIEnergy(source));
@@ -846,6 +973,7 @@ public class EnergyNetLocal {
     public void onUnload() {
         this.energyTickList.clear();
         this.chunkCoordinatesIEnergyTileMap.clear();
+        this.pendingConnectionRepairs.clear();
         this.controllerList.clear();
         suncoef = null;
 

@@ -9,9 +9,9 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.WeakHashMap;
 
 
 public class EnergyNetGlobal implements IAdvEnergyNet {
@@ -21,10 +21,11 @@ public class EnergyNetGlobal implements IAdvEnergyNet {
     public static IEnergyTile EMPTY = new EnergyTile() {
 
     };
-    private static Map<Integer, EnergyNetLocal> worldToEnergyNetMap;
+    // Dimension IDs can be reused by different world instances, especially in singleplayer.
+    private static Map<World, EnergyNetLocal> worldToEnergyNetMap;
 
     static {
-        EnergyNetGlobal.worldToEnergyNetMap = new HashMap<>();
+        EnergyNetGlobal.worldToEnergyNetMap = new WeakHashMap<>();
     }
 
     private boolean transformer;
@@ -41,17 +42,12 @@ public class EnergyNetGlobal implements IAdvEnergyNet {
         if (world == null) {
             return EnergyNetLocal.EMPTY;
         }
-        final int id = world.provider.getDimension();
-        if (!worldToEnergyNetMap.containsKey(id)) {
+        if (!worldToEnergyNetMap.containsKey(world)) {
             final EnergyNetLocal local = new EnergyNetLocal(world);
-            worldToEnergyNetMap.put(id, local);
+            worldToEnergyNetMap.put(world, local);
             return local;
         }
-        return worldToEnergyNetMap.getOrDefault(id, EnergyNetLocal.EMPTY);
-    }
-
-    public static EnergyNetLocal getForWorld(final int id) {
-        return worldToEnergyNetMap.getOrDefault(id, EnergyNetLocal.EMPTY);
+        return worldToEnergyNetMap.getOrDefault(world, EnergyNetLocal.EMPTY);
     }
 
 
@@ -71,10 +67,9 @@ public class EnergyNetGlobal implements IAdvEnergyNet {
     }
 
     public static void onWorldUnload(final World world) {
-        final EnergyNetLocal local = EnergyNetGlobal.getForWorld(world.provider.getDimension());
+        final EnergyNetLocal local = worldToEnergyNetMap.remove(world);
         if (local != EnergyNetLocal.EMPTY) {
             local.onUnload();
-            worldToEnergyNetMap.remove(world.provider.getDimension());
         }
 
     }

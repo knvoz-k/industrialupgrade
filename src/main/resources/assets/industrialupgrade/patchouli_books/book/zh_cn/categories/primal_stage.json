@@ -1,0 +1,7 @@
+{
+    "name": "原始时代",
+    "description": "该模组发展中的第一个时代。一切将从普通的原始机械开始",
+    "icon": "industrialupgrade:primal_soldering_mechanism",
+    "secret": false,
+    "sortnum": 0
+}
