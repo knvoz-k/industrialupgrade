@@ -197,6 +197,7 @@ public class TileEntityInventory extends TileEntityBlock implements ISidedInvent
         super.onLoaded();
         inputSlots.clear();
         outputSlots.clear();
+        indexInventoryList.clear();
         int amount = 0;
         int index = 0;
         for (Inventory slot : this.inventories) {
@@ -212,6 +213,7 @@ public class TileEntityInventory extends TileEntityBlock implements ISidedInvent
                     this.outputSlots.add(slot);
                 }
             }
+            index++;
         }
         this.size_inventory = 0;
 
@@ -493,7 +495,7 @@ public class TileEntityInventory extends TileEntityBlock implements ISidedInvent
     }
 
     private void putStackAt(Tuple<Integer, Integer> tuple, ItemStack stack) {
-        inventories.get(tuple.getFirst()).set(tuple.getSecond(), stack);
+        inventories.get(tuple.getFirst()).put(tuple.getSecond(), stack);
         super.markDirty();
     }
 
