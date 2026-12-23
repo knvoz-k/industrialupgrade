@@ -233,3 +233,5 @@ gradle-app.setting
 # End of https://www.toptal.com/developers/gitignore/api/gradle,eclipse,forgegradle,intellij+all,windows,java
 .classpath
 .project
+
+lib/

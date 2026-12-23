@@ -42,6 +42,7 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.SoundEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import com.denfop.utils.KeyboardUtils;
 import org.lwjgl.input.Keyboard;
 
 import java.io.IOException;
@@ -133,10 +134,10 @@ public class TileBaseQuantumQuarry extends TileEntityInventory implements IAudio
 
     @Override
     public void addInformation(final ItemStack stack, final List<String> tooltip) {
-        if (!Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+        if (!KeyboardUtils.isKeyDown(Keyboard.KEY_LSHIFT)) {
             tooltip.add(Localization.translate("press.lshift"));
         }
-        if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+        if (KeyboardUtils.isKeyDown(Keyboard.KEY_LSHIFT)) {
             tooltip.add(Localization.translate("iu.quarry_energy.info"));
             tooltip.add(Localization.translate("iu.machines_work_energy") + this.energyconsume + Localization.translate(
                     "iu.machines_work_energy_type_qe"));

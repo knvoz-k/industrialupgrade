@@ -32,6 +32,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.SoundCategory;
+import com.denfop.utils.KeyboardUtils;
 import org.lwjgl.input.Keyboard;
 
 import java.io.IOException;
@@ -166,10 +167,10 @@ public abstract class TileDoubleElectricMachine extends TileEntityInventory impl
 
     public void addInformation(ItemStack stack, List<String> tooltip) {
         if (stack.getItemDamage() == 4 && type == EnumDoubleElectricMachine.ALLOY_SMELTER) {
-            if (!Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+            if (!KeyboardUtils.isKeyDown(Keyboard.KEY_LSHIFT)) {
                 tooltip.add(Localization.translate("press.lshift"));
             }
-            if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+            if (KeyboardUtils.isKeyDown(Keyboard.KEY_LSHIFT)) {
                 tooltip.add(Localization.translate("iu.heatmachine.info"));
                 tooltip.add(Localization.translate("iu.machines_work_energy") + this.componentProcess.getEnergyConsume() + Localization.translate(
                         "iu.machines_work_energy_type_eu"));
@@ -177,10 +178,10 @@ public abstract class TileDoubleElectricMachine extends TileEntityInventory impl
 
             }
         } else if (stack.getItemDamage() == 0 && EnumDoubleElectricMachine.SUNNARIUM_PANEL == type) {
-            if (!Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+            if (!KeyboardUtils.isKeyDown(Keyboard.KEY_LSHIFT)) {
                 tooltip.add(Localization.translate("press.lshift"));
             }
-            if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+            if (KeyboardUtils.isKeyDown(Keyboard.KEY_LSHIFT)) {
                 tooltip.add(Localization.translate("iu.solarium_energy_sink.info"));
                 tooltip.add(Localization.translate("iu.machines_work_energy") + this.componentProcess.getEnergyConsume() + Localization.translate(
                         "iu.machines_work_energy_type_eu"));
@@ -190,10 +191,10 @@ public abstract class TileDoubleElectricMachine extends TileEntityInventory impl
 
             }
         } else {
-            if (!Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+            if (!KeyboardUtils.isKeyDown(Keyboard.KEY_LSHIFT)) {
                 tooltip.add(Localization.translate("press.lshift"));
             }
-            if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+            if (KeyboardUtils.isKeyDown(Keyboard.KEY_LSHIFT)) {
                 tooltip.add(Localization.translate("iu.machines_work_energy") + this.componentProcess.getEnergyConsume() + Localization.translate(
                         "iu.machines_work_energy_type_eu"));
                 tooltip.add(Localization.translate("iu.machines_work_length") + this.componentProcess.getOperationsPerTick());

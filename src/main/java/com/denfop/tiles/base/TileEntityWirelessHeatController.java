@@ -25,6 +25,7 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import com.denfop.utils.KeyboardUtils;
 import org.lwjgl.input.Keyboard;
 
 import java.util.LinkedList;
@@ -81,10 +82,10 @@ public class TileEntityWirelessHeatController extends TileEntityInventory implem
 
     @Override
     public void addInformation(final ItemStack stack, final List<String> tooltip) {
-        if (!Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+        if (!KeyboardUtils.isKeyDown(Keyboard.KEY_LSHIFT)) {
             tooltip.add(Localization.translate("press.lshift"));
         }
-        if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+        if (KeyboardUtils.isKeyDown(Keyboard.KEY_LSHIFT)) {
 
         }
 

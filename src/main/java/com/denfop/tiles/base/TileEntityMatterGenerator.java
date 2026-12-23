@@ -17,6 +17,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import com.denfop.utils.KeyboardUtils;
 import org.lwjgl.input.Keyboard;
 
 import java.io.IOException;
@@ -73,10 +74,10 @@ public abstract class TileEntityMatterGenerator extends TileEntityInventory impl
 
 
     public void addInformation(ItemStack stack, List<String> tooltip) {
-        if (!Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+        if (!KeyboardUtils.isKeyDown(Keyboard.KEY_LSHIFT)) {
             tooltip.add(Localization.translate("press.lshift"));
         }
-        if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+        if (KeyboardUtils.isKeyDown(Keyboard.KEY_LSHIFT)) {
             tooltip.add(Localization.translate("iu.matter_solid_work_info") + (int) Config.SolidMatterStorage);
         }
         Energy energy = this.energy;

@@ -35,6 +35,7 @@ import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import com.denfop.utils.KeyboardUtils;
 import org.lwjgl.input.Keyboard;
 
 import java.io.IOException;
@@ -110,10 +111,10 @@ public abstract class TileSteamMultiMachine extends TileEntityInventory implemen
     }
 
     public void addInformation(ItemStack stack, List<String> tooltip) {
-        if (!Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+        if (!KeyboardUtils.isKeyDown(Keyboard.KEY_LSHIFT)) {
             tooltip.add(Localization.translate("press.lshift"));
         }
-        if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+        if (KeyboardUtils.isKeyDown(Keyboard.KEY_LSHIFT)) {
             tooltip.add(Localization.translate("iu.machines_work_length") + this.multi_process.operationLength);
         }
         super.addInformation(stack, tooltip);

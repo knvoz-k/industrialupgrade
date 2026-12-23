@@ -1,9 +1,12 @@
 package com.denfop.network.packet;
 
 import com.denfop.IUCore;
+import com.denfop.IUItem;
 import com.denfop.blocks.TileBlockCreator;
 import com.denfop.network.DecoderHandler;
 import com.denfop.tiles.base.TileEntityBlock;
+import com.denfop.utils.IUDiagnostics;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.tileentity.TileEntity;
@@ -63,6 +66,34 @@ public class PacketUpdateTile implements IPacket {
             final CustomPacketBuffer buf = new CustomPacketBuffer();
             buf.writeBytes(is);
             ((TileEntityBlock) te).readPacket(buf);
+            diagnoseApply(world, pos, (TileEntityBlock) te);
+        }
+    }
+
+    /**
+     * DIAGNOSTIC: on the client the tile entity is created/updated here, but this packet does not carry the block
+     * state. If the client chunk is still holding the industrialupgrade:te placeholder afterwards, the position is
+     * rendered from a state nobody baked a model for until the server sends a block update.
+     */
+    private static void diagnoseApply(World world, BlockPos pos, TileEntityBlock te) {
+        if (!IUDiagnostics.enabled()) {
+            return;
+        }
+        try {
+            final IBlockState worldState = world.getBlockState(pos);
+            final IBlockState teState = te.getBlockState();
+            IUDiagnostics.logOnce("apply:" + pos + ":" + IUDiagnostics.side(world),
+                    "PacketUpdateTile.apply"
+                            + " | pos=" + pos
+                            + " | side=" + IUDiagnostics.side(world)
+                            + " | worldBlock=" + worldState.getBlock().getRegistryName()
+                            + " | worldState=" + IUDiagnostics.props(worldState.getProperties())
+                            + " | placeholder=" + (worldState.getBlock() == IUItem.invalid)
+                            + " | te=" + te.getClass().getName()
+                            + " | teState=" + (teState == null ? "null" : IUDiagnostics.props(teState.getProperties()))
+                            + " | thread=" + IUDiagnostics.thread());
+        } catch (RuntimeException e) {
+            IUDiagnostics.log("PacketUpdateTile.apply diagnostic failed: " + e);
         }
     }
 

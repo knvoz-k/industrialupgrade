@@ -195,8 +195,7 @@ dependencies {
     compileOnly "curse.maven:ender-io-64578:3328811"
     runtimeOnly "curse.maven:compact-machines-224218:2707509"
     compileOnly "curse.maven:compact-machines-224218:2707509"
-    runtimeOnly "curse.maven:the-one-probe-245211:2667280"
-    compileOnly "curse.maven:the-one-probe-245211:2667280"
+    // The One Probe Community Edition: lib/TheOneProbe-CE-1.12-1.4.3.jar (compileOnly/runtimeOnly via fileTree('lib'))
     runtimeOnly "curse.maven:top-addons-247111:2887479"
     compileOnly "curse.maven:top-addons-247111:2887479"
     runtimeOnly fileTree(dir: 'lib', exclude: ['jei_1.12.2-*.jar'])

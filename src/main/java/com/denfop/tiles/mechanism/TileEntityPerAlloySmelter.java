@@ -48,6 +48,7 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.SoundEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import com.denfop.utils.KeyboardUtils;
 import org.lwjgl.input.Keyboard;
 
 import java.io.IOException;
@@ -72,7 +73,7 @@ public class TileEntityPerAlloySmelter extends TileElectricMachine implements IH
     public TileEntityPerAlloySmelter() {
         super(300, 1, 1);
         this.upgradeSlot = new InventoryUpgrade(this, 4);
-        this.inputSlotA = new InventoryRecipes(this, "peralloysmelter", this);
+        this.inputSlotA = new InventoryRecipes(this, "peralloysmelter", this, "impalloysmelter", "advalloysmelter", "alloysmelter");
         this.dischargeSlot = new InventoryDischarge(this, Inventory.TypeItemSlot.INPUT, 1, false);
         this.componentUpgrade = this.addComponent(new ComponentUpgradeSlots(this, upgradeSlot));
         this.componentProgress = this.addComponent(new ComponentProgress(this, 1,
@@ -130,10 +131,10 @@ public class TileEntityPerAlloySmelter extends TileElectricMachine implements IH
 
     public void addInformation(ItemStack stack, List<String> tooltip) {
 
-        if (!Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+        if (!KeyboardUtils.isKeyDown(Keyboard.KEY_LSHIFT)) {
             tooltip.add(Localization.translate("press.lshift"));
         }
-        if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+        if (KeyboardUtils.isKeyDown(Keyboard.KEY_LSHIFT)) {
             tooltip.add(Localization.translate("iu.heatmachine.info"));
             tooltip.add(Localization.translate("iu.machines_work_energy") + this.componentProcess.getEnergyConsume() + Localization.translate(
                     "iu.machines_work_energy_type_eu"));

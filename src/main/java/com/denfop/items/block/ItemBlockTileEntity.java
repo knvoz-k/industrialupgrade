@@ -5,6 +5,7 @@ import com.denfop.api.tile.IMultiTileBlock;
 import com.denfop.blocks.BlockTileEntity;
 import com.denfop.network.packet.PacketUpdateTile;
 import com.denfop.tiles.base.TileEntityBlock;
+import com.denfop.utils.IUDiagnostics;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.state.IBlockState;
@@ -57,11 +58,50 @@ public class ItemBlockTileEntity extends ItemBlockIU {
                 if (!world.isRemote) {
                     new PacketUpdateTile(te);
                 }
+                diagnosePlacement(world, pos, te);
 
                 return true;
             }
         }
         return false;
+    }
+
+    /**
+     * DIAGNOSTIC: placeTeBlock first writes industrialupgrade:te (type=invalid) into the world and only then fixes
+     * the chunk data, so the client briefly renders the placeholder. This records what each side ends up with.
+     */
+    private static void diagnosePlacement(World world, BlockPos pos, TileEntityBlock te) {
+        if (!IUDiagnostics.enabled()) {
+            return;
+        }
+        try {
+            final IBlockState worldState = world.getBlockState(pos);
+            final IBlockState teState = te.getBlockState();
+            final TileEntity present = world.getTileEntity(pos);
+            final boolean writtenCorrected = !world.isRemote;
+            IUDiagnostics.logOnce("place:" + pos + ":" + IUDiagnostics.side(world),
+                    "placeTeBlock done"
+                            + " | pos=" + pos
+                            + " | side=" + IUDiagnostics.side(world)
+                            + " | te=" + te.getClass().getName()
+                            + " | teBlock=" + te.teBlock.getName()
+                            + " | teState=" + (teState == null ? "null" : IUDiagnostics.props(teState.getProperties()))
+                            + " | worldBlock=" + worldState.getBlock().getRegistryName()
+                            + " | worldState=" + IUDiagnostics.props(worldState.getProperties())
+                            + " | worldTe=" + (present == null ? "null" : present.getClass().getName())
+                            + " | serverChunkFixed=" + writtenCorrected
+                            + " | thread=" + IUDiagnostics.thread());
+            if (worldState.getBlock() == IUItem.invalid) {
+                IUDiagnostics.logOnce("place-placeholder:" + pos + ":" + IUDiagnostics.side(world),
+                        "placeTeBlock left the world block on the placeholder"
+                                + " | pos=" + pos
+                                + " | side=" + IUDiagnostics.side(world)
+                                + " | te=" + te.getClass().getName()
+                                + " | teState=" + (teState == null ? "null" : IUDiagnostics.props(teState.getProperties())));
+            }
+        } catch (RuntimeException e) {
+            IUDiagnostics.log("placeTeBlock diagnostic failed: " + e);
+        }
     }
 
     @Override

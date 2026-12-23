@@ -14,6 +14,8 @@ import com.denfop.network.packet.PacketRunParticles;
 import com.denfop.render.base.ISpecialParticleModel;
 import com.denfop.tiles.base.CooldownTracker;
 import com.denfop.tiles.base.TileEntityBlock;
+import com.denfop.utils.IUDiagnostics;
+import com.denfop.utils.IUModelProbe;
 import com.denfop.utils.ModUtils;
 import com.denfop.utils.ParticleBaseBlockDust;
 import com.google.common.collect.ImmutableMap;
@@ -260,15 +262,79 @@ public final class BlockTileEntity extends BlockBase implements IWrenchable, ITi
     }
 
     public TileEntity createTileEntity(World world, IBlockState state) {
-        return (this).createNewTileEntity(world, getMetaFromState1(state));
-
+        // Cables, pipes and other blocks whose machines have id -1 collapse to meta 0/-1 in
+        // getMetaFromState, so the meta based lookup below returned no tile entity at all. Without a tile
+        // entity their custom models (ModelCable, pipe models) fall back to the missing model - the purple
+        // cube - and the client never recovered until the chunk was reloaded. Create those from the state.
+        try {
+            final IMultiTileBlock stateBlock = state.getValue(this.getTypeProperty()).teBlock;
+            if (stateBlock != null && stateBlock != MultiTileBlock.invalid
+                    && stateBlock.getId() == -1 && stateBlock.getTeClass() != null) {
+                final TileEntity created = TileEntityBlock.instantiate(stateBlock.getTeClass());
+                IUDiagnostics.logOnce("cte-state:" + this.getRegistryName() + ":" + stateBlock.getName(),
+                        "createTileEntity(state) -> TE from state for id=-1 block"
+                                + " | block=" + this.getRegistryName()
+                                + " | type=" + stateBlock.getName()
+                                + " | te=" + stateBlock.getTeClass().getName()
+                                + " | side=" + IUDiagnostics.side(world)
+                                + " | thread=" + IUDiagnostics.thread());
+                return created;
+            }
+        } catch (RuntimeException e) {
+            IUDiagnostics.logOnce("cte-state-fail:" + this.getRegistryName() + ":" + e.getClass().getName(),
+                    "createTileEntity(state): state based creation failed, falling back to meta"
+                            + " | block=" + this.getRegistryName()
+                            + " | state=" + IUDiagnostics.props(state.getProperties())
+                            + " | side=" + IUDiagnostics.side(world)
+                            + " | thread=" + IUDiagnostics.thread()
+                            + " | " + IUDiagnostics.stack(e, 4));
+        }
+        // DIAGNOSTIC: the client builds tile entities from the chunk's raw block state. If the raw state
+        // degraded to type=invalid, this returns null and the tile entity (and its NBT) is never created.
+        final int meta = getMetaFromState1(state);
+        final TileEntity te = (this).createNewTileEntity(world, meta);
+        if (te == null) {
+            String detail;
+            try {
+                detail = " | state=" + IUDiagnostics.props(state.getProperties())
+                        + " | type=" + this.getTypeProperty().getName(state.getValue(this.getTypeProperty()));
+            } catch (RuntimeException e) {
+                detail = " | state=<" + state + "> (" + e + ")";
+            }
+            // The key includes the side and the caller chain: the same block fails in the Ponder preview world and
+            // in the real client chunk path, and a block-only key used to hide the real one.
+            IUDiagnostics.logOnce("cte-null:" + this.getRegistryName() + ":" + meta
+                            + ":" + IUDiagnostics.side(world)
+                            + ":" + IUDiagnostics.callerChain(3),
+                    "createTileEntity(state) -> NULL TE"
+                            + " | block=" + this.getRegistryName()
+                            + detail
+                            + " | meta=" + meta
+                            + " | side=" + IUDiagnostics.side(world)
+                            + " | thread=" + IUDiagnostics.thread()
+                            + " | caller=" + IUDiagnostics.stack(new Throwable("caller"), 5));
+        }
+        return te;
     }
 
     public TileEntity createNewTileEntity(final World world, final int i) {
         if (i == -1) {
+            IUDiagnostics.logOnce("cnt-1:" + this.getRegistryName() + ":" + IUDiagnostics.side(world)
+                            + ":" + IUDiagnostics.callerChain(3),
+                    "createNewTileEntity(-1) -> null"
+                            + " | block=" + this.getRegistryName()
+                            + " | side=" + IUDiagnostics.side(world)
+                            + " | thread=" + IUDiagnostics.thread()
+                            + " | caller=" + IUDiagnostics.callerChain(5));
             return null;
         }
         IMultiTileBlock teBlock = this.item.getTeBlock(this.getItemStack(i));
+        if (teBlock == null) {
+            IUDiagnostics.log("createNewTileEntity(" + i + ") -> teBlock is null"
+                    + " | block=" + this.getRegistryName()
+                    + " | side=" + IUDiagnostics.side(world)
+                    + " | thread=" + IUDiagnostics.thread());
+        }
         Class<? extends TileEntityBlock> teClass = teBlock.getTeClass();
         return TileEntityBlock.instantiate(teClass);
     }
@@ -297,13 +363,31 @@ public final class BlockTileEntity extends BlockBase implements IWrenchable, ITi
             // facing the block actually supports instead: callers such as EnderIO's painting recipe persist
             // the result into NBT and later render it as a raw block state.
             if (value.teBlock.getId() == -1 && meta == 0) {
+                // DIAGNOSTIC: this branch is the one that can turn a cable (id -1) or an id-0 machine into
+                // type=invalid, because the HashMap iteration order decides whether "invalid" is seen first.
+                IUDiagnostics.logOnce("meta0:" + this.getRegistryName() + ":" + value.teBlock.getName(),
+                        "getStateFromMeta(0) took the id==-1 special branch"
+                                + " | block=" + this.getRegistryName()
+                                + " | chosen type=" + this.getTypeProperty().getName(value)
+                                + (value.teBlock == MultiTileBlock.invalid ? " (INVALID STATE!)" : "")
+                                + " | thread=" + IUDiagnostics.thread());
                 return this.getState(value.teBlock);
             }
             if (value.teBlock.getId() == meta) {
+                if (meta == 15) {
+                    IUDiagnostics.logOnce("meta15:" + this.getRegistryName(),
+                            "getStateFromMeta(15) -> type=" + this.getTypeProperty().getName(value)
+                                    + " (every machine with id>=16 collapses to meta 15)"
+                                    + " | block=" + this.getRegistryName()
+                                    + " | thread=" + IUDiagnostics.thread());
+                }
                 return this.getState(value.teBlock);
             }
         }
 
+        IUDiagnostics.log("getStateFromMeta(" + meta + ") -> no match, returning block default state (type=invalid)"
+                + " | block=" + this.getRegistryName()
+                + " | thread=" + IUDiagnostics.thread());
         return this.getDefaultState();
     }
 
@@ -318,7 +402,99 @@ public final class BlockTileEntity extends BlockBase implements IWrenchable, ITi
 
     public @NotNull IBlockState getActualState(IBlockState state, IBlockAccess world, BlockPos pos) {
         TileEntityBlock te = getTe(world, pos);
-        return te == null ? state : te.getBlockState();
+        if (te == null) {
+            // DIAGNOSTIC: without a tile entity the renderer uses the raw chunk state; for a degraded
+            // state that is type=invalid, which renders as the purple missing-model cube.
+            IUDiagnostics.logOnce("actual-null:" + pos + ":" + this.getRegistryName(),
+                    "getActualState: no TE -> rendering raw chunk state"
+                            + " | pos=" + pos
+                            + " | block=" + this.getRegistryName()
+                            + " | state=" + IUDiagnostics.props(state.getProperties())
+                            + " | side=" + IUDiagnostics.side(world)
+                            + " | thread=" + IUDiagnostics.thread());
+            probeModel(state, state, world, pos, null);
+            return state;
+        }
+        final IBlockState actual = te.getBlockState();
+        try {
+            if (actual != null && actual.getValue(this.getTypeProperty()).teBlock == MultiTileBlock.invalid) {
+                IUDiagnostics.logOnce("actual-invalid:" + pos,
+                        "getActualState: TE reports type=invalid (purple missing model)"
+                                + " | pos=" + pos
+                                + " | block=" + this.getRegistryName()
+                                + " | teBlock=" + te.getTeBlock().getName()
+                                + " | active='" + te.active + "'"
+                                + " | facing=" + te.getFacing()
+                                + " | state=" + IUDiagnostics.props(actual.getProperties())
+                                + " | side=" + IUDiagnostics.side(world)
+                                + " | thread=" + IUDiagnostics.thread());
+            }
+        } catch (RuntimeException e) {
+            IUDiagnostics.log("getActualState: failed to inspect TE state"
+                    + " | pos=" + pos
+                    + " | block=" + this.getRegistryName()
+                    + " | teBlock=" + te.getTeBlock().getName()
+                    + " | stateBlock=" + (actual == null ? "null" : actual.getBlock().getRegistryName())
+                    + " | " + IUDiagnostics.stack(e, 4));
+        }
+        diagnoseActualFacing(actual, world, pos);
+        probeModel(state, actual, world, pos, te);
+        return actual;
+    }
+
+    /**
+     * DIAGNOSTIC: the state the chunk mesher is about to render. A machine state with a facing the machine does
+     * not support is mapped to the invalid model location by {@link #registerModels()}, and that location has no
+     * model, so the face is drawn with the purple missing texture.
+     */
+    private void diagnoseActualFacing(IBlockState actual, IBlockAccess world, BlockPos pos) {
+        if (actual == null) {
+            return;
+        }
+        try {
+            final State type = actual.getValue(this.getTypeProperty());
+            final EnumFacing facing = actual.getValue(facingProperty);
+            final Set<EnumFacing> supported = type.teBlock.getSupportedFacings();
+            if (supported != null && !supported.isEmpty() && !supported.contains(facing)) {
+                IUDiagnostics.logOnce("actual-facing:" + pos,
+                        "getActualState: mesh state has an UNSUPPORTED facing (purple missing model)"
+                                + " | pos=" + pos
+                                + " | block=" + this.getRegistryName()
+                                + " | type=" + this.getTypeProperty().getName(type)
+                                + " | facing=" + facing
+                                + " | supported=" + supported
+                                + " | state=" + IUDiagnostics.props(actual.getProperties())
+                                + " | side=" + IUDiagnostics.side(world)
+                                + " | thread=" + IUDiagnostics.thread());
+            }
+        } catch (RuntimeException ignored) {
+            // never let diagnostics break rendering
+        }
+    }
+
+    /**
+     * DIAGNOSTIC: checks the exact state the chunk mesher is about to render against the baked-model store.
+     * Runs on the client only (chunk meshing passes a ChunkCache, which is not a World); never changes any state.
+     */
+    private static void probeModel(
+            IBlockState raw,
+            IBlockState actual,
+            IBlockAccess world,
+            BlockPos pos,
+            TileEntityBlock te
+    ) {
+        if (world == null) {
+            return;
+        }
+        if (world instanceof World && !((World) world).isRemote) {
+            return;
+        }
+        try {
+            IUModelProbe.probe(raw, actual, world, pos, te);
+        } catch (Throwable t) {
+            IUDiagnostics.logOnce("model-probe-call:" + t.getClass().getName(),
+                    "IUModelProbe call failed: " + IUDiagnostics.stack(t, 6));
+        }
     }
 
     public String getUnlocalizedName() {

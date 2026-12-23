@@ -22,6 +22,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import com.denfop.utils.KeyboardUtils;
 import org.lwjgl.input.Keyboard;
 
 import java.util.EnumSet;
@@ -73,10 +74,10 @@ public class TileEntityAutoOpenBox extends TileEntityInventory implements IUpgra
             }
         }
 
-        if (!Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+        if (!KeyboardUtils.isKeyDown(Keyboard.KEY_LSHIFT)) {
             info.add(Localization.translate("press.lshift"));
         }
-        if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+        if (KeyboardUtils.isKeyDown(Keyboard.KEY_LSHIFT)) {
             info.add(Localization.translate("iu.machines_work_energy") + 4 + Localization.translate(
                     "iu.machines_work_energy_type_eu"));
             info.add(Localization.translate("iu.machines_work_length") + 1);

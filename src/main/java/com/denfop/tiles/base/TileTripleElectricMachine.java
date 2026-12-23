@@ -23,6 +23,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.SoundCategory;
+import com.denfop.utils.KeyboardUtils;
 import org.lwjgl.input.Keyboard;
 
 import java.util.EnumSet;
@@ -61,10 +62,17 @@ public abstract class TileTripleElectricMachine extends TileStandartMachine
             int energyPerTick, int length, int outputSlots, int aDefaultTier, String name,
             EnumTripleElectricMachine type
     ) {
+        this(energyPerTick, length, outputSlots, aDefaultTier, name, type, new String[0]);
+    }
+
+    public TileTripleElectricMachine(
+            int energyPerTick, int length, int outputSlots, int aDefaultTier, String name,
+            EnumTripleElectricMachine type, String... inheritedRecipes
+    ) {
         super(outputSlots);
         this.upgradeSlot = new InventoryUpgrade(this, 4);
         this.name = name;
-        this.inputSlotA = new InventoryRecipes(this, type.recipe_name, this);
+        this.inputSlotA = new InventoryRecipes(this, type.recipe_name, this, inheritedRecipes);
         this.type = type;
         this.dischargeSlot = new InventoryDischarge(this, Inventory.TypeItemSlot.INPUT, aDefaultTier, false);
         this.componentUpgrade = this.addComponent(new ComponentUpgradeSlots(this, upgradeSlot));
@@ -89,10 +97,10 @@ public abstract class TileTripleElectricMachine extends TileStandartMachine
 
     public void addInformation(ItemStack stack, List<String> tooltip) {
         if (stack.getItemDamage() == 3 && type == EnumTripleElectricMachine.ADV_ALLOY_SMELTER) {
-            if (!Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+            if (!KeyboardUtils.isKeyDown(Keyboard.KEY_LSHIFT)) {
                 tooltip.add(Localization.translate("press.lshift"));
             }
-            if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+            if (KeyboardUtils.isKeyDown(Keyboard.KEY_LSHIFT)) {
                 tooltip.add(Localization.translate("iu.heatmachine.info"));
                 tooltip.add(Localization.translate("iu.machines_work_energy") + this.componentProcess.getEnergyConsume() + Localization.translate(
                         "iu.machines_work_energy_type_eu"));
@@ -100,10 +108,10 @@ public abstract class TileTripleElectricMachine extends TileStandartMachine
 
             }
         } else {
-            if (!Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+            if (!KeyboardUtils.isKeyDown(Keyboard.KEY_LSHIFT)) {
                 tooltip.add(Localization.translate("press.lshift"));
             }
-            if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+            if (KeyboardUtils.isKeyDown(Keyboard.KEY_LSHIFT)) {
                 tooltip.add(Localization.translate("iu.machines_work_energy") + this.componentProcess.getEnergyConsume() + Localization.translate(
                         "iu.machines_work_energy_type_eu"));
                 tooltip.add(Localization.translate("iu.machines_work_length") + this.componentProcess.getOperationsPerTick());

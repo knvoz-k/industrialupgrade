@@ -133,6 +133,10 @@ public class TileEntityMultiCable extends TileEntityInventory implements IUpdata
     @Override
     public void readFromNBT(final NBTTagCompound nbtTagCompound) {
         super.readFromNBT(nbtTagCompound);
+        // Subclasses read the cable type/connectivity after this call, so drop the cached render state.
+        // Otherwise a model created from the defaults (e.g. a cable tile entity created from chunk data)
+        // would keep the wrong cable texture until its connectivity changes.
+        this.renderState = null;
         if (nbtTagCompound.hasKey("list")) {
             final NBTTagCompound tagList = nbtTagCompound.getCompoundTag("list");
             final int size = tagList.getInteger("size");
@@ -409,6 +413,8 @@ public class TileEntityMultiCable extends TileEntityInventory implements IUpdata
     @Override
     public void readPacket(final CustomPacketBuffer customPacketBuffer) {
         super.readPacket(customPacketBuffer);
+        // The cable type/connectivity are decoded by subclasses after this call; rebuild the render state.
+        this.renderState = null;
         try {
             stackFacade = (ItemStack) DecoderHandler.decode(customPacketBuffer);
         } catch (IOException e) {

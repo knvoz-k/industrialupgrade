@@ -1,5 +1,6 @@
 package com.denfop.blocks.state;
 
+import com.denfop.utils.IUDiagnostics;
 import com.google.common.collect.ImmutableMap;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
@@ -104,14 +105,39 @@ public class TileEntityBlockStateContainer extends BlockStateContainer {
                     final Map<IProperty<?>, Comparable<?>> key = new HashMap<>(this.Properties);
                     key.put(property, value);
                     if (this.mapProperties.isEmpty()) {
+                        // DIAGNOSTIC: this lazy fill is unsynchronized and the map is shared between every
+                        // tile of a block (it lives on the block's default state). Chunk meshing calls this
+                        // from several RenderChunk worker threads.
                         this.mapProperties = new HashMap<>();
                         for (final IBlockState rawState : TileEntityBlockStateContainer.this.getValidStates()) {
                             this.mapProperties.put(rawState.getProperties(), rawState);
                         }
+                        IUDiagnostics.logOnce("fill:" + this.getBlock().getRegistryName() + ":" + System.identityHashCode(this),
+                                "withProperty() lazily filled mapProperties"
+                                        + " | block=" + this.getBlock().getRegistryName()
+                                        + " | receiver=" + IUDiagnostics.props(this.Properties)
+                                        + " | states=" + this.mapProperties.size()
+                                        + " | thread=" + IUDiagnostics.thread());
                     }
-                    return (PropertiesStateInstance) this.mapProperties.get(key);
+                    final IBlockState result = this.mapProperties.get(key);
+                    if (result == null) {
+                        IUDiagnostics.log("withProperty() LOOKUP MISS -> returning null (caller will NPE / fall back to type=invalid)"
+                                + " | block=" + this.getBlock().getRegistryName()
+                                + " | property=" + property.getName() + "=" + value
+                                + " | key=" + IUDiagnostics.props(key)
+                                + " | receiver=" + IUDiagnostics.props(this.Properties)
+                                + " | states=" + this.mapProperties.size()
+                                + " | thread=" + IUDiagnostics.thread());
+                    }
+                    return (PropertiesStateInstance) result;
                 }
             }
+            IUDiagnostics.logOnce("notallowed:" + this.getBlock().getRegistryName() + ":" + property.getName() + ":" + value,
+                    "withProperty() value not in allowedValues -> returning null"
+                            + " | block=" + this.getBlock().getRegistryName()
+                            + " | property=" + property.getName() + "=" + value
+                            + " | receiver=" + IUDiagnostics.props(this.Properties)
+                            + " | thread=" + IUDiagnostics.thread());
             return null;
         }
 

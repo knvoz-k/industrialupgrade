@@ -37,6 +37,7 @@ import net.minecraft.util.BlockRenderLayer;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.NonNullList;
+import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
@@ -424,6 +425,11 @@ public class BlockDeposits extends BlockCore implements IModelRegister, IDeposit
         } else {
             return inf;
         }
+    }
+
+    @Override
+    public List<ITextComponent> getInformationComponentsFromMeta(final int meta) {
+        return IDeposits.buildInformationComponents(WorldBaseGen.veinTypes.get(meta));
     }
 
     public enum Type implements IStringSerializable {

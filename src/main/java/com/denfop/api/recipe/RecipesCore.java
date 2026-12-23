@@ -972,8 +972,12 @@ public class RecipesCore implements IRecipes {
                 }
             }
         } else {
-            for (int i = 0; i < recipe1.input.getInputs().size(); i++) {
-                if (slot.get(i).isEmpty() || slot.get(i).getCount() < recipe.getList().get(i)) {
+            for (int i = 0; i < recipe.getList().size(); i++) {
+                final int required = recipe.getList().get(i);
+                if (required <= 0) {
+                    continue;
+                }
+                if (slot.get(i).isEmpty() || slot.get(i).getCount() < required) {
                     return false;
                 }
             }

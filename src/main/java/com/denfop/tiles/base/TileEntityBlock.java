@@ -20,6 +20,7 @@ import com.denfop.network.packet.PacketRemoveUpdateTile;
 import com.denfop.network.packet.PacketStopSound;
 import com.denfop.network.packet.PacketUpdateFieldTile;
 import com.denfop.network.packet.PacketUpdateTile;
+import com.denfop.utils.IUDiagnostics;
 import com.denfop.utils.ModUtils;
 import com.denfop.world.WorldBaseGen;
 import net.minecraft.block.Block;
@@ -50,6 +51,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import com.denfop.utils.KeyboardUtils;
 import org.lwjgl.input.Keyboard;
 
 import javax.annotation.Nonnull;
@@ -264,21 +266,100 @@ public abstract class TileEntityBlock extends TileEntity implements ITickable {
     public final IBlockState getBlockState() {
         if (this.blockState == null) {
             try {
+                // A tile entity is constructed with facing=DOWN (ordinal 0) and only receives its real facing
+                // from NBT/packets later. Machines only support horizontal facings, and the state mapper turns
+                // unsupported facings into a model location that has no model - i.e. the purple missing model.
+                // Never cache such a state: if the real facing has not arrived yet, render with a supported
+                // facing for now (rerender() recomputes it once the data arrives).
+                EnumFacing renderFacing = this.getFacing();
+                final Set<EnumFacing> supported = this.teBlock.getSupportedFacings();
+                if (supported != null && !supported.isEmpty() && !supported.contains(renderFacing)) {
+                    renderFacing = supported.contains(EnumFacing.NORTH)
+                            ? EnumFacing.NORTH
+                            : supported.iterator().next();
+                    IUDiagnostics.logOnce("facing-fallback:" + this.pos + ":" + this.teBlock.getName(),
+                            "getBlockState(): TE facing is not supported yet, using a fallback facing"
+                                    + " | pos=" + this.pos
+                                    + " | teBlock=" + this.teBlock.getName()
+                                    + " | teFacing=" + this.getFacing()
+                                    + " | renderFacing=" + renderFacing
+                                    + " | side=" + IUDiagnostics.side(this.getWorld())
+                                    + " | thread=" + IUDiagnostics.thread());
+                }
                 this.blockState = this.block
                         .getDefaultState()
                         .withProperty(this.block.typeProperty, this.block.typeProperty.getState(this.teBlock, this.active))
                         .withProperty(
                                 BlockTileEntity.facingProperty,
-                                this.getFacing()
+                                renderFacing
                         )
                 ;
             } catch (Exception e) {
+                // DIAGNOSTIC: this fallback is the only way a machine block ends up with type=invalid,
+                // which has no blockstate variant and is rendered as the purple missing-model cube.
+                IUDiagnostics.log("getBlockState() EXCEPTION -> caching block default state (type=invalid)"
+                        + " | block=" + this.block.getRegistryName()
+                        + " | teBlock=" + this.teBlock.getName()
+                        + " | active='" + this.active + "'"
+                        + " | facing=" + this.facing
+                        + " | pos=" + this.pos
+                        + " | side=" + IUDiagnostics.side(this.getWorld())
+                        + " | thread=" + IUDiagnostics.thread()
+                        + " | " + IUDiagnostics.stack(e, 8));
                 this.blockState = this.block
                         .getDefaultState();
             }
+            try {
+                if (this.blockState != null && this.blockState.getValue(this.block.typeProperty).teBlock == MultiTileBlock.invalid) {
+                    IUDiagnostics.logOnce("invalid-state:" + this.pos + ":" + this.teBlock.getName(),
+                            "getBlockState() CACHED type=invalid state"
+                                    + " | block=" + this.block.getRegistryName()
+                                    + " | teBlock=" + this.teBlock.getName()
+                                    + " | active='" + this.active + "'"
+                                    + " | facing=" + this.facing
+                                    + " | pos=" + this.pos
+                                    + " | side=" + IUDiagnostics.side(this.getWorld())
+                                    + " | thread=" + IUDiagnostics.thread());
+                }
+            } catch (RuntimeException e) {
+                IUDiagnostics.log("getBlockState() diagnostic failed to inspect cached state: " + e);
+            }
+            diagnoseStateFacing(this.blockState, "computed");
             return this.blockState;
         }
+        diagnoseStateFacing(this.blockState, "cached");
         return this.blockState;
+    }
+
+    /**
+     * DIAGNOSTIC: a tile entity starts with facing=DOWN (ordinal 0) until its NBT/packet arrives. Machines only
+     * support horizontal facings, and {@code BlockTileEntity.registerModels} maps unsupported facings to the
+     * invalid model location - which has no model at all, so the chunk mesh becomes a purple missing-model cube.
+     * If the state was cached before the real facing was read, the cache is never invalidated (readFromNBT does
+     * not call rerender), so the purple mesh survives until the chunk is rebuilt.
+     */
+    private void diagnoseStateFacing(IBlockState state, String when) {
+        if (!IUDiagnostics.enabled() || state == null || this.teBlock == null) {
+            return;
+        }
+        try {
+            final EnumFacing facing = state.getValue(BlockTileEntity.facingProperty);
+            final Set<EnumFacing> supported = this.teBlock.getSupportedFacings();
+            if (supported != null && !supported.isEmpty() && !supported.contains(facing)) {
+                IUDiagnostics.logOnce("unsupported-facing:" + this.pos + ":" + this.teBlock.getName() + ":" + when,
+                        "TE render state has an UNSUPPORTED facing -> state mapper uses the invalid model location"
+                                + " | pos=" + this.pos
+                                + " | teBlock=" + this.teBlock.getName()
+                                + " | facing=" + facing
+                                + " | supported=" + supported
+                                + " | state=" + IUDiagnostics.props(state.getProperties())
+                                + " | when=" + when
+                                + " | side=" + IUDiagnostics.side(this.getWorld())
+                                + " | thread=" + IUDiagnostics.thread());
+            }
+        } catch (RuntimeException ignored) {
+            // never let diagnostics break rendering
+        }
     }
 
     public final void invalidate() {
@@ -332,8 +413,22 @@ public abstract class TileEntityBlock extends TileEntity implements ITickable {
 
     public void readFromNBT(@NotNull NBTTagCompound nbt) {
         super.readFromNBT(nbt);
+        final byte oldFacing = this.facing;
+        final String oldActive = this.active;
         this.facing = nbt.getByte("facing");
+        diagnoseNbtFacingChange();
         this.active = nbt.getString("active");
+        if (this.blockState != null && (oldFacing != this.facing
+                || !(oldActive == null ? this.active == null : oldActive.equals(this.active)))) {
+            // The render state was cached before the real facing/active values arrived (chunk load race).
+            // Drop it, and let the client rebuild the chunk section instead of keeping a purple mesh.
+            this.blockState = null;
+            final World world = this.getWorld();
+            if (world != null && world.isRemote && this.pos != null) {
+                // Chunk data is handled on the network thread, so rebuild the section on the client thread.
+                IUCore.proxy.requestTick(false, this::rerender);
+            }
+        }
         if (!this.componentList.isEmpty() && nbt.hasKey("components", 10)) {
             NBTTagCompound componentsNbt = nbt.getCompoundTag("components");
             for (int i = 0; i < this.componentList.size(); i++) {
@@ -341,6 +436,38 @@ public abstract class TileEntityBlock extends TileEntity implements ITickable {
                 NBTTagCompound componentNbt = componentsNbt.getCompoundTag("component_" + i);
                 component.readFromNbt(componentNbt);
             }
+        }
+    }
+
+    /**
+     * DIAGNOSTIC: readFromNBT applies the real facing but does not invalidate the cached render state. If the
+     * state was cached while the tile still had the constructor default (facing=DOWN), this is the moment the
+     * purple mesh becomes permanent: nothing rebuilds the chunk section afterwards.
+     */
+    private void diagnoseNbtFacingChange() {
+        if (!IUDiagnostics.enabled() || this.blockState == null || this.teBlock == null || this.pos == null) {
+            return;
+        }
+        try {
+            if (this.facing < 0 || this.facing >= EnumFacing.values().length) {
+                return;
+            }
+            final EnumFacing cached = this.blockState.getValue(BlockTileEntity.facingProperty);
+            final EnumFacing nbtFacing = EnumFacing.values()[this.facing];
+            if (cached != nbtFacing) {
+                IUDiagnostics.logOnce("nbt-facing:" + this.pos + ":" + this.teBlock.getName() + ":" + nbtFacing,
+                        "readFromNBT changed facing after the render state was already cached"
+                                + " (stale purple mesh risk)"
+                                + " | pos=" + this.pos
+                                + " | teBlock=" + this.teBlock.getName()
+                                + " | cachedFacing=" + cached
+                                + " | nbtFacing=" + nbtFacing
+                                + " | cachedState=" + IUDiagnostics.props(this.blockState.getProperties())
+                                + " | side=" + IUDiagnostics.side(this.getWorld())
+                                + " | thread=" + IUDiagnostics.thread());
+            }
+        } catch (RuntimeException ignored) {
+            // never let diagnostics break loading
         }
     }
 
@@ -1053,7 +1180,7 @@ public abstract class TileEntityBlock extends TileEntity implements ITickable {
             AirPollutionComponent air = this.getComp(AirPollutionComponent.class);
             SoilPollutionComponent soil = this.getComp(SoilPollutionComponent.class);
             if (air != null || soil != null) {
-                if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+                if (KeyboardUtils.isKeyDown(Keyboard.KEY_LSHIFT)) {
                     tooltip.add(Localization.translate("iu.pollution.info1"));
                     tooltip.add(Localization.translate("iu.pollution.info2"));
                     tooltip.add(Localization.translate("iu.pollution.info3"));

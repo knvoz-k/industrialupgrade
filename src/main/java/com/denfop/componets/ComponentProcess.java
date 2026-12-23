@@ -258,6 +258,9 @@ public class ComponentProcess extends AbstractComponent {
             if (this.updateTick.getRecipeOutput() != null) {
                 final List<Integer> list = this.updateTick.getRecipeOutput().getList();
                 for (int i = 0; i < list.size(); i++) {
+                    if (list.get(i) <= 0) {
+                        continue;
+                    }
                     size = Math.min(
                             size,
                             this.invSlotRecipes.get(i).getCount() / list.get(i)
@@ -476,6 +479,9 @@ public class ComponentProcess extends AbstractComponent {
         int maxSize = 64;
         final List<Integer> list = this.updateTick.getRecipeOutput().getList();
         for (int i = 0; i < list.size(); i++) {
+            if (list.get(i) <= 0) {
+                continue;
+            }
             maxSize = Math.min(
                     maxSize,
                     this.invSlotRecipes.get(i).getCount() / list.get(i)
@@ -502,7 +508,9 @@ public class ComponentProcess extends AbstractComponent {
             size = 1;
         } else {
             for (int i = 0; i < list.size(); i++) {
-
+                if (list.get(i) <= 0) {
+                    continue;
+                }
                 size = Math.min(
                         size,
                         this.invSlotRecipes.get(i).getCount() / list.get(i)

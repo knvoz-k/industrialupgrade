@@ -7,11 +7,13 @@ import com.denfop.componets.Fluids;
 import com.denfop.invslot.Inventory;
 import com.denfop.invslot.InventoryFluidByList;
 import com.denfop.items.ItemRecipeSchedule;
+import com.denfop.recipe.IInputItemStack;
 import com.denfop.tiles.base.TileConverterSolidMatter;
 import com.denfop.tiles.base.TileEntityInventory;
 import net.minecraft.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -20,7 +22,8 @@ import java.util.stream.Collectors;
 public class InventoryRecipes extends Inventory implements ITypeSlot {
 
     public final IUpdateTick tile;
-    private final RecipeArrayList<IRecipeInputStack> default_accepts;
+    private final List<String> inheritedRecipeNames = new ArrayList<>();
+    private RecipeArrayList<IRecipeInputStack> default_accepts;
     int index = 0;
     private HashMap<Integer, RecipeArrayList<IRecipeInputStack>> map = new HashMap<>();
     private HashMap<Integer, RecipeArrayList<IRecipeInputStack>> default_map = new HashMap<>();
@@ -61,9 +64,44 @@ public class InventoryRecipes extends Inventory implements ITypeSlot {
 
     }
 
+    public InventoryRecipes(final TileEntityInventory base, String baseRecipe, IUpdateTick tile, String... inheritedRecipes) {
+        this(base, Recipes.recipes.getRecipe(baseRecipe), tile);
+        if (inheritedRecipes != null && inheritedRecipes.length > 0) {
+            this.inheritedRecipeNames.addAll(Arrays.asList(inheritedRecipes));
+            this.default_accepts = this.buildAccepts();
+            this.accepts = this.default_accepts;
+        }
+    }
+
     public InventoryRecipes(final TileEntityInventory base, String baseRecipe, IUpdateTick tile, Fluids.InternalFluidTank tank) {
         this(base, Recipes.recipes.getRecipe(baseRecipe), tile);
         this.tank = tank;
+    }
+
+    private RecipeArrayList<IRecipeInputStack> buildAccepts() {
+        final RecipeArrayList<IRecipeInputStack> list = new RecipeArrayList<>();
+        this.addAccepts(list, this.recipe_list);
+        for (String name : this.inheritedRecipeNames) {
+            this.addAccepts(list, Recipes.recipes.getRecipeList(name));
+        }
+        return list;
+    }
+
+    private void addAccepts(final RecipeArrayList<IRecipeInputStack> list, final List<BaseMachineRecipe> recipes) {
+        if (recipes == null) {
+            return;
+        }
+        for (BaseMachineRecipe baseMachineRecipe : recipes) {
+            for (IInputItemStack input : baseMachineRecipe.input.getInputs()) {
+                list.add(new RecipeInputStack(input));
+            }
+        }
+    }
+
+    private void rebuildDefaultAccepts() {
+        if (!this.inheritedRecipeNames.isEmpty()) {
+            this.default_accepts = this.buildAccepts();
+        }
     }
 
     public int getIndex() {
@@ -122,7 +160,7 @@ public class InventoryRecipes extends Inventory implements ITypeSlot {
         if (tank != null) {
             tank.setAcceptedFluids(Fluids.fluidPredicate(Recipes.recipes.getInputFluidsFromRecipe(this.recipe.getName())));
         }
-
+        this.rebuildDefaultAccepts();
     }
 
     @Override
@@ -195,9 +233,11 @@ public class InventoryRecipes extends Inventory implements ITypeSlot {
 
     public MachineRecipe process() {
         if (!this.recipe.workbench()) {
-            for (int i = 0; i < Math.min(this.size(), this.recipe.getSize()); i++) {
-                if (this.get(i).isEmpty()) {
-                    return null;
+            if (this.inheritedRecipeNames.isEmpty()) {
+                for (int i = 0; i < Math.min(this.size(), this.recipe.getSize()); i++) {
+                    if (this.get(i).isEmpty()) {
+                        return null;
+                    }
                 }
             }
             MachineRecipe output;
@@ -218,26 +258,32 @@ public class InventoryRecipes extends Inventory implements ITypeSlot {
     }
 
     public BaseMachineRecipe consume() {
-        for (int i = 0; i < this.recipe.getSize(); i++) {
-            if (this.get(i).isEmpty()) {
+        final MachineRecipe current = this.tile.getRecipeOutput(this.index);
+        int size = this.recipe.getSize();
+        if (current != null) {
+            size = Math.min(size, current.getList().size());
+        }
+        for (int i = 0; i < size; i++) {
+            final int required = current == null ? 1 : current.getList().get(i);
+            if (required > 0 && this.get(i).isEmpty()) {
                 return null;
             }
         }
         List<ItemStack> list = new ArrayList<>();
-        for (int i = 0; i < this.recipe.getSize(); i++) {
+        for (int i = 0; i < size; i++) {
             list.add(this.contents.get(i));
         }
 
         if (this.tank == null) {
             return Recipes.recipes.getRecipeConsume(
                     this.recipe,
-                    this.tile.getRecipeOutput(this.index),
+                    current,
                     this.recipe.consume(),
                     list
             );
         } else {
             return Recipes.recipes.getRecipeOutputFluid(this.recipe,
-                    this.tile.getRecipeOutput(this.index),
+                    current,
                     this.recipe.consume(),
                     list,
                     this.tank
@@ -251,10 +297,85 @@ public class InventoryRecipes extends Inventory implements ITypeSlot {
         List<ItemStack> list = new ArrayList<>(this.contents);
         list = list.stream().limit(this.recipe.getSize()).collect(Collectors.toList());
         if (this.tank == null) {
-            return Recipes.recipes.getRecipeMachineRecipeOutput(this.recipe, this.recipe_list, false, list);
+            MachineRecipe output = Recipes.recipes.getRecipeMachineRecipeOutput(this.recipe, this.recipe_list, false, list);
+            if (output == null && !this.inheritedRecipeNames.isEmpty()) {
+                output = this.getInheritedOutput(list);
+            }
+            return output;
         } else {
             return Recipes.recipes.getRecipeOutputMachineFluid(this.recipe, this.recipe_list, false, list, this.tank);
         }
+    }
+
+    private MachineRecipe getInheritedOutput(final List<ItemStack> stacks) {
+        for (String name : this.inheritedRecipeNames) {
+            final IBaseRecipe manager = Recipes.recipes.getRecipe(name);
+            if (manager == null) {
+                continue;
+            }
+            final int size = manager.getSize();
+            if (size <= 0 || size > this.recipe.getSize()) {
+                continue;
+            }
+            final List<BaseMachineRecipe> recipes = Recipes.recipes.getRecipeList(name);
+            if (recipes == null) {
+                continue;
+            }
+            final MachineRecipe output = this.matchInherited(recipes, size, stacks);
+            if (output != null) {
+                return output;
+            }
+        }
+        return null;
+    }
+
+    private MachineRecipe matchInherited(final List<BaseMachineRecipe> recipes, final int size, final List<ItemStack> stacks) {
+        final int[] counts = new int[this.recipe.getSize()];
+        for (BaseMachineRecipe baseMachineRecipe : recipes) {
+            final List<IInputItemStack> inputs = baseMachineRecipe.input.getInputs();
+            if (inputs.size() != size) {
+                continue;
+            }
+            Arrays.fill(counts, 0);
+            final boolean[] usedSlots = new boolean[stacks.size()];
+            if (this.matchInheritedInputs(inputs, stacks, usedSlots, counts, 0)) {
+                final List<Integer> list = new ArrayList<>(counts.length);
+                for (int count : counts) {
+                    list.add(count);
+                }
+                return new MachineRecipe(baseMachineRecipe, list);
+            }
+        }
+        return null;
+    }
+
+    private boolean matchInheritedInputs(
+            final List<IInputItemStack> inputs, final List<ItemStack> stacks, final boolean[] usedSlots,
+            final int[] counts, final int index
+    ) {
+        if (index >= inputs.size()) {
+            return true;
+        }
+        final IInputItemStack input = inputs.get(index);
+        for (int j = 0; j < stacks.size(); j++) {
+            if (usedSlots[j]) {
+                continue;
+            }
+            final ItemStack stack = stacks.get(j);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            if (input.matches(stack) && stack.getCount() >= input.getAmount()) {
+                usedSlots[j] = true;
+                counts[j] = input.getAmount();
+                if (this.matchInheritedInputs(inputs, stacks, usedSlots, counts, index + 1)) {
+                    return true;
+                }
+                usedSlots[j] = false;
+                counts[j] = 0;
+            }
+        }
+        return false;
     }
 
     public IBaseRecipe getRecipe() {

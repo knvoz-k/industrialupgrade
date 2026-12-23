@@ -66,6 +66,9 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextComponentString;
+import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
 
@@ -80,6 +83,44 @@ import java.util.Map;
         order = 0
 )
 public class AddonIndustrialUpgrade extends AddonBlank {
+
+    /**
+     * Translation key as an {@link ITextComponent}: the key is serialized and resolved on the client
+     * (The One Probe Community Edition renders ITextComponent on the client), so dedicated servers
+     * no longer bake English text into the probe result.
+     */
+    private static ITextComponent tr(String key, TextFormatting color) {
+        ITextComponent component = new TextComponentTranslation(key);
+        if (color != null) {
+            component.getStyle().setColor(color);
+        }
+        return component;
+    }
+
+    private static ITextComponent text(String value, TextFormatting color) {
+        ITextComponent component = new TextComponentString(value);
+        if (color != null) {
+            component.getStyle().setColor(color);
+        }
+        return component;
+    }
+
+    private static ITextComponent line(TextFormatting color, String key, String tail) {
+        ITextComponent component = tr(key, color);
+        if (tail != null && !tail.isEmpty()) {
+            component.appendSibling(text(tail, color));
+        }
+        return component;
+    }
+
+    private static ITextComponent append(ITextComponent base, ITextComponent sibling) {
+        final TextFormatting color = base.getStyle().getColor();
+        if (color != null && sibling.getStyle().getColor() == null) {
+            sibling.getStyle().setColor(color);
+        }
+        base.appendSibling(sibling);
+        return base;
+    }
 
                 public static void euBar(IProbeInfo probeInfo, int energy, int capacity) {
                     probeInfo.progress(
@@ -236,7 +277,7 @@ public class AddonIndustrialUpgrade extends AddonBlank {
                     if (tile instanceof TileEntityBlock) {
                         TileEntityBlock te = (TileEntityBlock) tile;
                         if (te.wrenchCanRemove(entityPlayer)) {
-                            probeInfo.text(Localization.translate("iu.wrench.info"));
+                            probeInfo.text(tr("iu.wrench.info", null));
                         }
                         final ComponentProgress component = te.getComp(ComponentProgress.class);
                         final ComponentProcess component1 = te.getComp(ComponentProcess.class);
@@ -249,10 +290,10 @@ public class AddonIndustrialUpgrade extends AddonBlank {
                             IProbeInfo cropInfo = probeInfo.vertical();
                             cropInfo
                                     .horizontal()
-                                    .text(TextFormatting.GREEN + Localization.translate("iu.primitive_master") + " " + percentString);
+                                    .text(line(TextFormatting.GREEN, "iu.primitive_master", " " + percentString));
                             cropInfo
                                     .horizontal()
-                                    .text(TextFormatting.GRAY + Localization.translate("iu.primitive_anvil_durability") + " " + anvil.durability);
+                                    .text(line(TextFormatting.GRAY, "iu.primitive_anvil_durability", " " + anvil.durability));
                             cropInfo.progress(anvil.progress, 100,
                                     probeInfo.defaultProgressStyle()
                                             .suffix(" / " + 100)
@@ -268,7 +309,7 @@ public class AddonIndustrialUpgrade extends AddonBlank {
                             IProbeInfo cropInfo = probeInfo.vertical();
                             cropInfo
                                     .horizontal()
-                                    .text(TextFormatting.GREEN + Localization.translate("iu.primitive_master") + " " + percentString);
+                                    .text(line(TextFormatting.GREEN, "iu.primitive_master", " " + percentString));
                             cropInfo.progress(anvil.progress, 100,
                                     probeInfo.defaultProgressStyle()
                                             .suffix(" / " + 100)
@@ -284,10 +325,10 @@ public class AddonIndustrialUpgrade extends AddonBlank {
                             IProbeInfo cropInfo = probeInfo.vertical();
                             cropInfo
                                     .horizontal()
-                                    .text(TextFormatting.GREEN + Localization.translate("iu.primitive_master") + " " + percentString);
+                                    .text(line(TextFormatting.GREEN, "iu.primitive_master", " " + percentString));
                             cropInfo
                                     .horizontal()
-                                    .text(TextFormatting.GRAY + Localization.translate("iu.primitive_anvil_durability") + " " + anvil.durability);
+                                    .text(line(TextFormatting.GRAY, "iu.primitive_anvil_durability", " " + anvil.durability));
                             cropInfo.progress(anvil.progress, 100,
                                     probeInfo.defaultProgressStyle()
                                             .suffix(" / " + 100)
@@ -303,10 +344,10 @@ public class AddonIndustrialUpgrade extends AddonBlank {
                             IProbeInfo cropInfo = probeInfo.vertical();
                             cropInfo
                                     .horizontal()
-                                    .text(TextFormatting.GREEN + Localization.translate("iu.primitive_master") + " " + percentString);
+                                    .text(line(TextFormatting.GREEN, "iu.primitive_master", " " + percentString));
                             cropInfo
                                     .horizontal()
-                                    .text(TextFormatting.GRAY + Localization.translate("iu.primitive_anvil_durability") + " " + anvil.durability);
+                                    .text(line(TextFormatting.GRAY, "iu.primitive_anvil_durability", " " + anvil.durability));
                             cropInfo.progress(anvil.progress, 100,
                                     probeInfo.defaultProgressStyle()
                                             .suffix(" / " + 100)
@@ -322,7 +363,7 @@ public class AddonIndustrialUpgrade extends AddonBlank {
                             IProbeInfo cropInfo = probeInfo.vertical();
                             cropInfo
                                     .horizontal()
-                                    .text(TextFormatting.GREEN + Localization.translate("iu.primitive_master") + " " + percentString);
+                                    .text(line(TextFormatting.GREEN, "iu.primitive_master", " " + percentString));
                             cropInfo.progress(anvil.progress, 100,
                                     probeInfo.defaultProgressStyle()
                                             .suffix(" / " + 100)
@@ -338,7 +379,7 @@ public class AddonIndustrialUpgrade extends AddonBlank {
                             IProbeInfo cropInfo = probeInfo.vertical();
                             cropInfo
                                     .horizontal()
-                                    .text(TextFormatting.GREEN + Localization.translate("iu.primitive_master") + " " + percentString);
+                                    .text(line(TextFormatting.GREEN, "iu.primitive_master", " " + percentString));
                             cropInfo.progress(anvil.progress, 100,
                                     probeInfo.defaultProgressStyle()
                                             .suffix(" / " + 100)
@@ -354,7 +395,7 @@ public class AddonIndustrialUpgrade extends AddonBlank {
                             IProbeInfo cropInfo = probeInfo.vertical();
                             cropInfo
                                     .horizontal()
-                                    .text(TextFormatting.GREEN + Localization.translate("iu.primitive_master") + " " + percentString);
+                                    .text(line(TextFormatting.GREEN, "iu.primitive_master", " " + percentString));
                             cropInfo.progress(anvil.progress, 100,
                                     probeInfo.defaultProgressStyle()
                                             .suffix(" / " + 100)
@@ -370,7 +411,7 @@ public class AddonIndustrialUpgrade extends AddonBlank {
                             IProbeInfo cropInfo = probeInfo.vertical();
                             cropInfo
                                     .horizontal()
-                                    .text(TextFormatting.GREEN + Localization.translate("iu.primitive_master") + " " + percentString);
+                                    .text(line(TextFormatting.GREEN, "iu.primitive_master", " " + percentString));
                             cropInfo.progress(anvil.progress, 150,
                         probeInfo.defaultProgressStyle()
                                 .suffix(" / " + 150)
@@ -386,7 +427,7 @@ public class AddonIndustrialUpgrade extends AddonBlank {
                 IProbeInfo cropInfo = probeInfo.vertical();
                 cropInfo
                         .horizontal()
-                        .text(TextFormatting.GREEN + Localization.translate("iu.primitive_master") + " " + percentString);
+                        .text(line(TextFormatting.GREEN, "iu.primitive_master", " " + percentString));
                 cropInfo.progress(anvil.progress, 100,
                         probeInfo.defaultProgressStyle()
                                 .suffix(" / " + 100)
@@ -406,7 +447,7 @@ public class AddonIndustrialUpgrade extends AddonBlank {
                     int maxTick = crop.getMaxTick();
                     cropInfo.progress(tick, maxTick,
                             probeInfo.defaultProgressStyle()
-                                    .suffix(" / " + maxTick + " " + Localization.translate("iu.crop.oneprobe.growth"))
+                                    .suffix(append(text(" / " + maxTick + " ", null), tr("iu.crop.oneprobe.growth", null)))
                                     .showText(true)
                                     .filledColor(0xFFFFA500)
                     );
@@ -414,7 +455,7 @@ public class AddonIndustrialUpgrade extends AddonBlank {
 
                     ItemStack soil = crop.getSoil().getStack();
                     if (!soil.isEmpty()) {
-                        cropInfo.horizontal().text(TextFormatting.YELLOW + Localization.translate("iu.crop.oneprobe.soil")).item(
+                        cropInfo.horizontal().text(tr("iu.crop.oneprobe.soil", TextFormatting.YELLOW)).item(
                                 soil);
                     }
 
@@ -423,19 +464,20 @@ public class AddonIndustrialUpgrade extends AddonBlank {
                         if (!stack.isEmpty()) {
                             cropInfo
                                     .horizontal()
-                                    .text(TextFormatting.AQUA + Localization.translate("iu.crop.oneprobe.drop"))
+                                    .text(tr("iu.crop.oneprobe.drop", TextFormatting.AQUA))
                                     .item(stack);
                         }
                     }
                     cropInfo
                             .horizontal()
-                            .text(TextFormatting.GREEN + Localization.translate("iu.crop.oneprobe.using") + " " +
-                                    Localization.translate("iu.crop.oneprobe.fertilizer") + " " + tileEntityCrop.getPestUse() + " / " + 40)
+                            .text(append(append(append(tr("iu.crop.oneprobe.using", TextFormatting.GREEN), text(" ", null)),
+                                    tr("iu.crop.oneprobe.fertilizer", null)),
+                                    text(" " + tileEntityCrop.getPestUse() + " / 40", null)))
                             .item(new ItemStack(IUItem.fertilizer));
 
                     int pesticidesTime = tileEntityCrop.getTickPest();
                     int maxPesticidesTime = 7000;
-                    cropInfo.text(Localization.translate("iu.crop.oneprobe.pesticide_time")).progress(
+                    cropInfo.text(tr("iu.crop.oneprobe.pesticide_time", null)).progress(
                             pesticidesTime == 0 ? pesticidesTime : maxPesticidesTime - pesticidesTime,
                             maxPesticidesTime,
                             probeInfo.defaultProgressStyle()
@@ -445,18 +487,18 @@ public class AddonIndustrialUpgrade extends AddonBlank {
                     );
 
                     int generation = crop.getGeneration();
-                    cropInfo.text(TextFormatting.LIGHT_PURPLE + Localization.translate("iu.crop.oneprobe.generation") + generation);
+                    cropInfo.text(line(TextFormatting.LIGHT_PURPLE, "iu.crop.oneprobe.generation", String.valueOf(generation)));
                     cropInfo
                             .horizontal()
-                            .text(TextFormatting.YELLOW + Localization.translate("iu.crop.oneprobe.genes") + tileEntityCrop
+                            .text(line(TextFormatting.YELLOW, "iu.crop.oneprobe.genes", String.valueOf(tileEntityCrop
                                     .getGenome()
                                     .getGeneticTraitsMap()
                                     .values()
-                                    .size());
+                                    .size())));
 
                     boolean isWeed = crop.getId() == 3;
                     if (isWeed) {
-                        cropInfo.text(TextFormatting.RED + Localization.translate("iu.crop.oneprobe.weed_warning"));
+                        cropInfo.text(tr("iu.crop.oneprobe.weed_warning", TextFormatting.RED));
                     }
                 }
             }
@@ -467,30 +509,31 @@ public class AddonIndustrialUpgrade extends AddonBlank {
                     IProbeInfo apiaryInfo = probeInfo.vertical();
 
                     IBee queen = apiary.getQueen();
-                    apiaryInfo.text(TextFormatting.GOLD + Localization.translate("iu.crop.oneprobe.queen") + TextFormatting.BOLD + queen.getName());
+                    ITextComponent queenName = text(queen.getName(), TextFormatting.GOLD);
+                    queenName.getStyle().setBold(true);
+                    apiaryInfo.text(append(tr("iu.crop.oneprobe.queen", TextFormatting.GOLD), queenName));
 
                     apiaryInfo.progress((int) apiary.food, (int) apiary.maxFood,
                             probeInfo.defaultProgressStyle()
-                                    .suffix(" / " + (int) apiary.maxFood + " " + Localization.translate("iu.crop.oneprobe.honey"))
+                                    .suffix(append(text(" / " + (int) apiary.maxFood + " ", null), tr("iu.crop.oneprobe.honey", null)))
                                     .showText(true).filledColor(0xFFFFA500).alternateFilledColor(0xFFFFA500)
                     );
                     apiaryInfo.progress((int) apiary.royalJelly, (int) apiary.maxJelly,
                             probeInfo.defaultProgressStyle()
-                                    .suffix(" / " + (int) apiary.maxJelly + " " + Localization.translate(
-                                            "iu.crop.oneprobe.royal_jelly"))
+                                    .suffix(append(text(" / " + (int) apiary.maxJelly + " ", null), tr("iu.crop.oneprobe.royal_jelly", null)))
                                     .showText(true)
                     );
-                    apiaryInfo.text(TextFormatting.GREEN + Localization.translate("iu.crop.oneprobe.workers") + apiary.workers);
-                    apiaryInfo.text(TextFormatting.YELLOW + Localization.translate("iu.crop.oneprobe.builders") + apiary.builders);
-                    apiaryInfo.text(TextFormatting.RED + Localization.translate("iu.crop.oneprobe.guards") + apiary.attacks);
-                    apiaryInfo.text(TextFormatting.BLUE + Localization.translate("iu.crop.oneprobe.medics") + apiary.doctors);
-                    apiaryInfo.text(TextFormatting.DARK_RED + Localization.translate("iu.crop.oneprobe.sick") + apiary.ill);
-                    apiaryInfo.text(TextFormatting.LIGHT_PURPLE + Localization.translate("iu.crop.oneprobe.new_bees") + apiary.birthBeeList.size());
-                    String nameMainFlower = Localization.translate("crop." + queen.getCropFlower().getName());
-                    apiaryInfo.text(TextFormatting.AQUA + Localization.translate("iu.crop.oneprobe.main_flower") + nameMainFlower);
+                    apiaryInfo.text(line(TextFormatting.GREEN, "iu.crop.oneprobe.workers", String.valueOf(apiary.workers)));
+                    apiaryInfo.text(line(TextFormatting.YELLOW, "iu.crop.oneprobe.builders", String.valueOf(apiary.builders)));
+                    apiaryInfo.text(line(TextFormatting.RED, "iu.crop.oneprobe.guards", String.valueOf(apiary.attacks)));
+                    apiaryInfo.text(line(TextFormatting.BLUE, "iu.crop.oneprobe.medics", String.valueOf(apiary.doctors)));
+                    apiaryInfo.text(line(TextFormatting.DARK_RED, "iu.crop.oneprobe.sick", String.valueOf(apiary.ill)));
+                    apiaryInfo.text(line(TextFormatting.LIGHT_PURPLE, "iu.crop.oneprobe.new_bees", String.valueOf(apiary.birthBeeList.size())));
+                    apiaryInfo.text(append(tr("iu.crop.oneprobe.main_flower", TextFormatting.AQUA),
+                            new TextComponentTranslation("crop." + queen.getCropFlower().getName())));
                     List<ItemStack> stacks = apiary.invSlotProduct.getContents();
                     IProbeInfo productInfo = apiaryInfo.horizontal();
-                    productInfo.text(TextFormatting.GOLD + Localization.translate("iu.crop.oneprobe.products"));
+                    productInfo.text(tr("iu.crop.oneprobe.products", TextFormatting.GOLD));
 
                     boolean hasProducts = false;
                     for (ItemStack stack : stacks) {
@@ -500,10 +543,10 @@ public class AddonIndustrialUpgrade extends AddonBlank {
                         }
                     }
                     if (!hasProducts) {
-                        productInfo.text(TextFormatting.DARK_GRAY + Localization.translate("iu.crop.oneprobe.no_resources"));
+                        productInfo.text(tr("iu.crop.oneprobe.no_resources", TextFormatting.DARK_GRAY));
                     }
                     IProbeInfo framesInfo = apiaryInfo.horizontal();
-                    framesInfo.text(TextFormatting.GOLD + Localization.translate("iu.crop.oneprobe.frames"));
+                    framesInfo.text(tr("iu.crop.oneprobe.frames", TextFormatting.GOLD));
 
                     boolean hasFrames = false;
                     for (ItemStack stack : apiary.frameSlot) {
@@ -513,14 +556,14 @@ public class AddonIndustrialUpgrade extends AddonBlank {
                         }
                     }
                     if (!hasFrames) {
-                        framesInfo.text(TextFormatting.DARK_GRAY + Localization.translate("iu.crop.oneprobe.no_frames"));
+                        framesInfo.text(tr("iu.crop.oneprobe.no_frames", TextFormatting.DARK_GRAY));
                     }
                     framesInfo = apiaryInfo.horizontal();
-                    framesInfo.text(TextFormatting.YELLOW + Localization.translate("iu.crop.oneprobe.genes_count") + apiary
+                    framesInfo.text(line(TextFormatting.YELLOW, "iu.crop.oneprobe.genes_count", String.valueOf(apiary
                             .getGenome()
                             .getGeneticTraitsMap()
                             .values()
-                            .size());
+                            .size())));
 
                 }
             }
@@ -531,8 +574,8 @@ public class AddonIndustrialUpgrade extends AddonBlank {
                 IProbeInfo inputRow = probeInfo.horizontal();
                 IProbeInfo outputRow = probeInfo.horizontal();
 
-                inputRow.text(TextFormatting.YELLOW + Localization.translate("iu.probe.recipe.input"));
-                outputRow.text(TextFormatting.AQUA + Localization.translate("iu.probe.recipe.output"));
+                inputRow.text(tr("iu.probe.recipe.input", TextFormatting.YELLOW));
+                outputRow.text(tr("iu.probe.recipe.output", TextFormatting.AQUA));
 
                 for (int i = 0; i < component2.getSizeWorkingSlot(); i++) {
                     IProbeInfo inputSlot = inputRow.vertical();
@@ -545,18 +588,18 @@ public class AddonIndustrialUpgrade extends AddonBlank {
                         if (!input.isEmpty()) {
                             inputSlot.item(input);
                         } else {
-                            inputSlot.text(TextFormatting.DARK_GRAY + Localization.translate("iu.probe.recipe.empty"));
+                            inputSlot.text(tr("iu.probe.recipe.empty", TextFormatting.DARK_GRAY));
                         }
 
                         if (!outputs.isEmpty()) {
                             int index = (int) (world.getTotalWorldTime() % outputs.size());
                             outputSlot.item(outputs.get(index));
                         } else {
-                            outputSlot.text(TextFormatting.DARK_GRAY + Localization.translate("iu.probe.recipe.empty"));
+                            outputSlot.text(tr("iu.probe.recipe.empty", TextFormatting.DARK_GRAY));
                         }
                     } else {
-                        inputSlot.text(TextFormatting.DARK_GRAY + Localization.translate("iu.probe.recipe.empty"));
-                        outputSlot.text(TextFormatting.DARK_GRAY + Localization.translate("iu.probe.recipe.empty"));
+                        inputSlot.text(tr("iu.probe.recipe.empty", TextFormatting.DARK_GRAY));
+                        outputSlot.text(tr("iu.probe.recipe.empty", TextFormatting.DARK_GRAY));
                     }
 
                     if ((i + 1) % slotsPerRow == 0) {
@@ -587,7 +630,7 @@ public class AddonIndustrialUpgrade extends AddonBlank {
                                 .getRecipe().output.items;
                         if (!inputs.isEmpty()) {
                             IProbeInfo inputInfo = probeInfo.horizontal();
-                            inputInfo.text(TextFormatting.YELLOW + Localization.translate("iu.probe.recipe.input") + " ");
+                            inputInfo.text(line(TextFormatting.YELLOW, "iu.probe.recipe.input", " "));
                             for (IInputItemStack input : inputs) {
                                 int index = (int) (world.getTotalWorldTime() % input.getInputs().size());
                                 inputInfo.item(input.getInputs().get(index));
@@ -597,7 +640,7 @@ public class AddonIndustrialUpgrade extends AddonBlank {
 
                         if (!outputs.isEmpty()) {
                             IProbeInfo outputInfo = probeInfo.horizontal();
-                            outputInfo.text(TextFormatting.AQUA + Localization.translate("iu.probe.recipe.output") + " ");
+                            outputInfo.text(line(TextFormatting.AQUA, "iu.probe.recipe.output", " "));
 
                             int index = (int) (world.getTotalWorldTime() % outputs.size());
                             outputInfo.item(outputs.get(index));
@@ -605,11 +648,11 @@ public class AddonIndustrialUpgrade extends AddonBlank {
                     }
                 }
 
-                probeInfo.text(TextFormatting.GREEN + Localization.translate("iu.probe.recipe.progress") + " " + percentage + "%");
+                probeInfo.text(line(TextFormatting.GREEN, "iu.probe.recipe.progress", " " + percentage + "%"));
             }
             if (te instanceof IManufacturerBlock) {
                 IManufacturerBlock manufacturerBlock = (IManufacturerBlock) te;
-                probeInfo.text(Localization.translate("iu.manufacturer_level.info") + manufacturerBlock.getLevel() + "/" + 10);
+                probeInfo.text(line(null, "iu.manufacturer_level.info", manufacturerBlock.getLevel() + "/" + 10));
             }
         }
         if (tile instanceof IEnergyConductor) {
@@ -618,17 +661,24 @@ public class AddonIndustrialUpgrade extends AddonBlank {
         }
         if (tile instanceof TileEntityInventory) {
             List<String> stringList = new ArrayList<>();
-            ((TileEntityInventory) tile).addInformation(((TileEntityInventory) tile).getPickBlock(entityPlayer, null), stringList
-            );
-            for (String s : stringList) {
-                probeInfo.text(s);
+            Localization.beginCapture();
+            try {
+                ((TileEntityInventory) tile).addInformation(((TileEntityInventory) tile).getPickBlock(entityPlayer, null), stringList
+                );
+            } catch (Throwable ignored) {
+                // A broken tile tooltip must not turn the whole probe into "Error: topaddons:industrialupgrade"
+            } finally {
+                final List<Localization.Entry> entries = Localization.endCapture();
+                for (String s : stringList) {
+                    probeInfo.text(Localization.toComponent(s, entries));
+                }
             }
         }
         if (iBlockState.getBlock() instanceof IDeposits) {
             IDeposits deposits = (IDeposits) iBlockState.getBlock();
             int meta = iBlockState.getBlock().getMetaFromState(iBlockState);
-            final List<String> stringList = deposits.getInformationFromMeta(meta);
-            for (String s : stringList) {
+            final List<ITextComponent> stringList = deposits.getInformationComponentsFromMeta(meta);
+            for (ITextComponent s : stringList) {
                 probeInfo.text(s);
             }
         }
@@ -761,7 +811,7 @@ public class AddonIndustrialUpgrade extends AddonBlank {
                                     (int) coolComponent.getCapacity(),
                                     probeInfo
                                             .defaultProgressStyle()
-                                            .prefix(Localization.translate("iu.temperature"))
+                                            .prefix(tr("iu.temperature", null))
                                             .suffix("°C")
                                             .filledColor(Config.rfbarFilledColor)
                                             .alternateFilledColor(Config.rfbarFilledColor)
@@ -775,7 +825,7 @@ public class AddonIndustrialUpgrade extends AddonBlank {
                                     (int) coolComponent.getCapacity(),
                                     probeInfo
                                             .defaultProgressStyle()
-                                            .prefix(Localization.translate("iu.temperature") + (coolComponent.getEnergy() > 0 ?
+                                            .prefix(line(null, "iu.temperature", coolComponent.getEnergy() > 0 ?
                                                     "-" : "")).suffix("°C")
                                             .filledColor(ModUtils.convertRGBcolorToInt(33, 98, 208))
                                             .alternateFilledColor(ModUtils.convertRGBcolorToInt(33, 98, 208))
@@ -793,8 +843,7 @@ public class AddonIndustrialUpgrade extends AddonBlank {
                             (int) heatComponent.getCapacity(),
                             probeInfo
                                     .defaultProgressStyle()
-                                    .prefix(Localization.translate("iu.temperature")
-                                    ).suffix("°C")
+                                    .prefix(tr("iu.temperature", null)).suffix("°C")
                                     .filledColor(ModUtils.convertRGBcolorToInt(208, 61, 33))
                                     .alternateFilledColor(ModUtils.convertRGBcolorToInt(208, 61, 33))
                                     .borderColor(Config.rfbarBorderColor)

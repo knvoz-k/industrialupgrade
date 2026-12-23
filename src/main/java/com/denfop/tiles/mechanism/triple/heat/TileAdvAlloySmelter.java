@@ -47,7 +47,7 @@ public class TileAdvAlloySmelter extends TileTripleElectricMachine implements IH
     private final AirPollutionComponent pollutionAir;
 
     public TileAdvAlloySmelter() {
-        super(1, 300, 1, Localization.translate("iu.AdvAlloymachine.name"), EnumTripleElectricMachine.ADV_ALLOY_SMELTER);
+        super(1, 300, 1, 1, Localization.translate("iu.AdvAlloymachine.name"), EnumTripleElectricMachine.ADV_ALLOY_SMELTER, "alloysmelter");
         this.heat = this.addComponent(HeatComponent
                 .asBasicSink(this, 5000));
         Recipes.recipes.addInitRecipes(this);
